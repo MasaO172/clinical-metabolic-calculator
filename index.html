@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="糖尿病・代謝・内分泌領域の医療者向け臨床計算・判定支援ツール（22項目）。入力内容はブラウザ内で処理されます。">
+<meta name="theme-color" content="#164e52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="代謝Calc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<title>糖尿病・代謝 臨床計算ツール</title>
+<style>
+:root{
+  --bg:#eef5f4;--card:#fff;--border:#cbdedc;
+  --primary:#176b70;--primary-dk:#164e52;--primary-lt:#e5f2f1;
+  --accent:#21878b;--text:#1e293b;--sub:#5a7089;
+  --ok:#047857;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;
+  --ng:#b91c1c;--ng-bg:#fef2f2;
+  --mono:'Menlo','Consolas',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:680px;margin:0 auto;}
+
+header{text-align:center;margin-bottom:2rem;}
+.badge{display:inline-block;background:var(--primary);color:#fff;
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;
+  padding:.28rem .9rem;border-radius:2rem;margin-bottom:.9rem;text-transform:uppercase;}
+h1{font-size:2rem;font-weight:700;color:var(--primary-dk);letter-spacing:-.02em;}
+.subtitle{margin-top:.4rem;color:var(--sub);font-size:.9rem;}
+
+.copyright-box{
+  background:#fff8ef;border:2px solid #c2410c;border-radius:14px;
+  padding:1rem 1.15rem;margin:-.65rem 0 1.25rem;text-align:center;
+  color:#7c2d12;font-size:.79rem;line-height:1.6;font-weight:600;
+}
+.copyright-box .copyright-main{font-size:.92rem;font-weight:700;}
+.copyright-box a{color:#0000ee;text-decoration:underline;font-weight:700;}
+
+.usage-guide{margin:.7rem auto 0;max-width:540px;text-align:left;background:#fff;border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;color:var(--primary-dk);}.usage-guide summary{cursor:pointer;font-weight:700;text-align:center;}.usage-guide p{margin-top:.6rem;line-height:1.7;font-weight:400;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.75rem;margin-bottom:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.card-hd{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--primary);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
+.card-hd::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.selector-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.85rem;}
+.selector-field{display:flex;flex-direction:column;gap:.35rem;}
+.selector-field label{font-size:.76rem;font-weight:700;color:var(--primary-dk);}
+#category-select,#calc-select{width:100%;padding:.72rem .8rem;font-size:.9rem;font-weight:600;
+  border:1.5px solid var(--border);border-radius:9px;color:var(--primary-dk);
+  background:#fff;outline:none;cursor:pointer;font-family:inherit;}
+#category-select:focus,#calc-select:focus{border-color:var(--accent);}
+.category-items-wrap{margin:.15rem 0 1rem;padding:.7rem .75rem;background:#f8fafc;border:1px solid var(--border);border-radius:9px;}
+.category-items-label{font-size:.72rem;font-weight:700;color:var(--sub);margin-bottom:.5rem;}
+.category-items{display:flex;flex-wrap:wrap;gap:.42rem;}
+.category-item-btn{border:1px solid #c7d6e5;background:#fff;color:var(--primary-dk);border-radius:999px;padding:.42rem .68rem;
+  font-family:inherit;font-size:.75rem;line-height:1.25;cursor:pointer;transition:all .12s;text-align:left;}
+.category-item-btn:hover{border-color:var(--accent);background:var(--primary-lt);}
+.category-item-btn.on{border-color:var(--primary);background:var(--primary);color:#fff;font-weight:700;}
+@media(max-width:600px){
+  .selector-grid{grid-template-columns:1fr;gap:.65rem;}
+  #category-select,#calc-select{font-size:.92rem;padding:.74rem .8rem;}
+  .category-items{display:grid;grid-template-columns:1fr;gap:.38rem;}
+  .category-item-btn{width:100%;border-radius:8px;padding:.52rem .65rem;font-size:.78rem;}
+}
+
+.calc-desc{margin:.9rem 0 1.2rem;font-size:.83rem;color:var(--sub);line-height:1.7;
+  background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;}
+
+.tabs{display:flex;background:var(--bg);border-radius:9px;padding:3px;gap:3px;margin-bottom:1.25rem;}
+.tab{flex:1;padding:.5rem .3rem;border:none;background:transparent;border-radius:7px;
+  font-size:.82rem;font-weight:500;color:var(--sub);cursor:pointer;transition:all .15s;}
+.tab.on{background:var(--card);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+.utog{display:flex;align-items:center;gap:.4rem;margin-bottom:1.25rem;flex-wrap:wrap;}
+.utog span{font-size:.82rem;color:var(--sub);margin-right:.2rem;}
+.ubtn{padding:.28rem .75rem;border:1.5px solid var(--border);border-radius:6px;
+  background:transparent;font-size:.8rem;font-weight:500;color:var(--sub);cursor:pointer;transition:all .12s;}
+.ubtn.on{border-color:var(--primary);background:var(--primary-lt);color:var(--primary);}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.75rem;}
+.field{display:flex;flex-direction:column;gap:.35rem;}
+label{font-size:.8rem;font-weight:500;color:var(--sub);}
+label .req{color:var(--ng);margin-left:1px;}
+.inp-w{position:relative;display:flex;align-items:stretch;}
+.inp-w input.lab-number{flex:1 1 auto;min-width:0;}
+.limit-rel{flex:0 0 58px;width:58px;padding:.56rem .18rem;border:1.5px solid var(--border);
+  border-right:0;border-radius:8px 0 0 8px;background:#f8fafc;color:var(--primary-dk);
+  font-family:inherit;font-size:1rem;font-weight:700;text-align:center;outline:none;cursor:pointer;}
+.limit-rel:focus{border-color:var(--accent);}
+.inp-w.has-limit input.lab-number{border-radius:0 8px 8px 0;}
+input[type=number],input.lab-number{width:100%;padding:.62rem 3.6rem .62rem .8rem;
+  font-family:var(--mono);font-size:1rem;border:1.5px solid var(--border);
+  border-radius:8px;color:var(--text);outline:none;transition:border-color .14s;
+  -moz-appearance:textfield;background:#fff;}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
+.limit-hint{font-size:.70rem;line-height:1.45;color:var(--sub);min-height:1em;}
+.limit-hint.detect-low,.limit-hint.detect-high{color:#92400e;font-weight:600;}
+.limit-guide{font-size:.74rem;line-height:1.6;color:var(--sub);background:#f8fafc;
+  border:1px dashed var(--border);border-radius:8px;padding:.55rem .75rem;margin:.35rem 0 .75rem;}
+.unit-lbl{position:absolute;right:.7rem;font-size:.68rem;color:var(--sub);
+  font-weight:600;pointer-events:none;white-space:nowrap;}
+
+.range-info{font-size:.73rem;color:var(--sub);margin-bottom:1rem;
+  line-height:1.65;background:#f8fafc;border-radius:7px;padding:.55rem .8rem;
+  border:1px solid var(--border);}
+
+.go-btn{width:100%;padding:.82rem;background:var(--primary);color:#fff;border:none;
+  border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;
+  transition:background .14s,transform .08s;letter-spacing:.02em;margin-top:.4rem;}
+.go-btn:hover{background:var(--primary-dk);}
+.go-btn:active{transform:scale(.98);}
+.reset-lnk{display:inline-block;margin-top:.7rem;font-size:.8rem;color:var(--sub);
+  cursor:pointer;background:none;border:none;text-decoration:underline;font-family:inherit;}
+.reset-lnk:hover{color:var(--primary);}
+
+.err{color:var(--ng);font-size:.8rem;margin-top:.5rem;display:none;}
+
+.res-grid{display:grid;gap:.9rem;margin-bottom:1rem;}
+.res-box{background:var(--primary-lt);border:1px solid var(--border);border-radius:11px;
+  padding:1rem .75rem;text-align:center;}
+.res-lbl{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--primary);margin-bottom:.45rem;}
+.res-val{font-family:var(--mono);font-size:1.55rem;font-weight:600;
+  color:var(--primary-dk);line-height:1;margin-bottom:.25rem;word-break:break-all;}
+.res-unit{font-size:.68rem;color:var(--sub);}
+
+.res-section{border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem;}
+.res-section:first-child{border-top:none;padding-top:0;margin-top:0;}
+.res-section-hd{font-size:.82rem;font-weight:700;color:var(--primary-dk);margin-bottom:.75rem;display:flex;align-items:center;gap:.45rem;}
+.res-section-grid{display:grid;gap:.75rem;}
+.res-box.wide .res-val{font-family:inherit;line-height:1.35;}
+.kidney-note{margin-top:.85rem;padding:.75rem .9rem;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:.76rem;color:var(--sub);line-height:1.7;}
+.kidney-note strong{color:var(--text);}
+.acid-note{margin-top:.75rem;padding:.75rem .9rem;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:.76rem;color:var(--sub);line-height:1.72;}
+.acid-note strong{color:var(--text);}
+
+.bar-sec{margin:.9rem 0;}
+.bar-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--sub);margin-bottom:.3rem;}
+.bar-track{height:8px;border-radius:4px;
+  background:linear-gradient(to right,#22c55e 0%,#eab308 40%,#ef4444 100%);
+  position:relative;margin-bottom:.2rem;}
+.bar-mk{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;
+  background:var(--primary-dk);border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translateX(-50%);
+  transition:left .4s ease;}
+.bar-ticks{display:flex;justify-content:space-between;font-size:.65rem;color:var(--sub);}
+
+.interp{border-radius:9px;padding:.85rem 1rem;margin-top:.9rem;
+  font-size:.86rem;line-height:1.6;border-left:4px solid;}
+.interp.ok{background:var(--ok-bg);border-color:var(--ok);color:#065f46;}
+.interp.brd{background:var(--warn-bg);border-color:var(--warn);color:#92400e;}
+.interp.hi{background:var(--ng-bg);border-color:var(--ng);color:#991b1b;}
+
+.notice{background:#f8fafc;border:1px solid var(--border);border-radius:10px;
+  padding:.9rem 1.1rem;font-size:.76rem;color:var(--sub);line-height:1.75;}
+.notice strong{color:var(--text);}
+.notice a{color:var(--primary);}
+
+.hidden{display:none!important;}
+@media(max-width:480px){
+  .fields{grid-template-columns:1fr;}
+  .res-grid{grid-template-columns:1fr!important;}
+  .res-section-grid{grid-template-columns:1fr!important;}
+  h1{font-size:1.6rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="badge">🩺 臨床計算ツール集</div>
+  <h1>糖尿病・代謝 臨床計算ツール</h1>
+  <p class="subtitle">日常診療に使う22項目 ｜ HOMA2（非公式近似）対応</p>
+</header>
+
+<div class="copyright-box">
+  <div class="copyright-main">© 2026 大平征宏<br>
+  Licensed under CC BY-NC-ND 4.0</div>
+  <div style="margin-top:.35rem;">本ツールは <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener noreferrer">Creative Commons 表示—非営利—改変禁止 4.0 国際（CC BY-NC-ND 4.0）</a> の下で提供します。<br>
+  適切なクレジット表示を条件に、非営利目的で、内容を改変せずに複製・再配布できます。営利利用および改変したものの共有・配布には、<br>
+  著作権者の許可が必要です。</div>
+  <div>選択22項目版・2026年11月30日</div>
+  <details class="usage-guide"><summary>端末別利用ガイド</summary><p>iPhone / iPad：Safariで公開ページを開き、共有 → ホーム画面に追加。<br>Android：Chromeのメニューからアプリをインストール、またはホーム画面に追加。<br>Mac / PC：ブラウザで利用できます。公開後に一度オンラインで読み込むとオフラインでも利用できます（外部の出典リンクは除く）。</p></details>
+</div>
+
+<div class="card">
+  <div class="card-hd">計算項目を選択</div>
+  <div class="selector-grid">
+    <div class="selector-field">
+      <label for="category-select">1. 分類を選択</label>
+      <select id="category-select" onchange="selectCategory(this.value)"></select>
+    </div>
+    <div class="selector-field">
+      <label for="calc-select">2. 項目を選択</label>
+      <select id="calc-select" onchange="selectCalc(this.value)"></select>
+    </div>
+  </div>
+  <div class="category-items-wrap">
+    <div class="category-items-label">選択中の分類に含まれる項目</div>
+    <div id="category-items" class="category-items"></div>
+  </div>
+
+  <p class="calc-desc" id="calc-desc"></p>
+
+  <div id="input-area"></div>
+
+  <div class="err" id="err-msg"></div>
+  <button class="go-btn" onclick="runCalc()">計算する</button>
+  <button class="reset-lnk" onclick="resetAll()">リセット</button>
+</div>
+
+<div class="card hidden" id="res-card">
+  <div class="card-hd">計算結果</div>
+  <div class="res-grid" id="res-grid"></div>
+  <div id="bar-sec-wrap"></div>
+  <div class="interp" id="interp-box"></div>
+</div>
+
+<div class="notice">
+  <strong>ご利用にあたって</strong><br>
+  本ツールの計算結果は参考値です。診断・治療方針の決定は必ず医師の判断に基づいて行ってください。<br><br>
+  <strong>判定支援：</strong>SIADH・負荷試験・リスク分類は参考判定です。測定法、検査条件、薬剤、患者背景、最新の診療ガイドラインを確認してください。身体的ストレス時のステロイドカバーは患者背景・循環動態・施設プロトコルを優先してください。<br><br>
+  HOMA2はOxford大学 DTU <strong>HOMA2 v2.2.4の検証データ</strong>（441点×3モード）を用いた<strong>非公式の近似実装</strong>です。格子点間は双三次補間（4x4近傍のCatmull-Romスプライン、オーバーシュート防止のクランプ付き）で算出するため、検証グリッド点以外ではOxford公式Calculatorと完全一致する保証はありません（補間誤差が生じ得ます）。研究・診療で厳密な値が必要な場合はOxford公式Calculatorを優先してください。<br>
+  参考: Levy JC et al., Diabetes Care 1998;21:2191-92　
+  <a href="https://www.dtu.ox.ac.uk/homacalculator/" target="_blank">公式サイト</a>
+</div>
+
+</div>
+
+
+<script>
+// ============================================================
+// 汎用計算エンジン
+// ============================================================
+let currentCalc = 'homa-beta';
+
+function baseValidate(v){
+  if(v.some(x=>isNaN(x))) return 'すべての項目を入力してください。';
+  if(v.some(x=>x<=0)) return 'すべて正の値を入力してください。';
+  return null;
+}
+
+const CALCS = [
+  {
+    id:'homa-beta', title:'HOMA-β / HOMA-IR（簡易法）',
+    desc:'空腹時血糖とIRI（インスリン）からHOMA-βとHOMA-IRを算出します。HOMA-IRは空腹時血糖140 mg/dL以下の安定した状態での評価が前提で、インスリン治療中は正確な評価が困難です。',
+    inputs:[
+      {label:'空腹時血糖',unit:'mg/dL',ph:'90'},
+      {label:'空腹時IRI',unit:'μU/mL',ph:'8.0'},
+      {label:'インスリン治療中',type:'select',options:[{value:'no',label:'いいえ'},{value:'yes',label:'はい'}]},
+    ],
+    validate:(v)=>{
+      const [glu,iri] = v;
+      if(isNaN(glu)||isNaN(iri)) return '空腹時血糖とIRIを入力してください。';
+      if(glu<=0||iri<=0) return '正の値を入力してください。';
+      if(glu<=63) return '血糖値は63 mg/dLを超える値を入力してください（HOMA-βの式の性質上、63以下は計算できません）。';
+      return null;
+    },
+    compute:(v)=>{
+      const [glu,iri,insulinTx]=v;
+      const beta=(iri*360)/(glu-63);
+      const ir=(glu*iri)/405;
+
+      let betaCls, betaLine;
+      if(insulinTx==='yes'){
+        betaCls='brd';
+        betaLine=`HOMA-β = ${beta.toFixed(1)}%。インスリン治療中は外因性インスリンや測定法の影響を受け得るため参考値です。`;
+      } else if(beta<=30){
+        betaCls='hi'; betaLine=`HOMA-β = ${beta.toFixed(1)}%（30%以下）：日本人研究などで分泌低下の参考域として用いられる値です。ただしHOMA-βには標準化された診断カットオフはありません。`;
+      } else {
+        betaCls='ok'; betaLine=`HOMA-β = ${beta.toFixed(1)}%。30%以下という参考的な分泌低下域には該当しませんが、HOMA-β単独で分泌能を正常と確定するものではありません。`;
+      }
+
+      let irCls, irLine;
+      if(glu>140 || insulinTx==='yes'){
+        irCls='brd';
+        const why=[glu>140?'空腹時血糖が140 mg/dLを超えている':'',insulinTx==='yes'?'インスリン治療中である':''].filter(Boolean).join('、');
+        irLine=`HOMA-IR = ${ir.toFixed(2)}。${why}ため、HOMA-IRによるインスリン抵抗性評価は正確ではなく参考値です。`;
+      } else if(ir<=1.6){
+        irCls='ok'; irLine=`HOMA-IR = ${ir.toFixed(2)}（1.6以下）：正常域の目安です。`;
+      } else if(ir<2.5){
+        irCls='brd'; irLine=`HOMA-IR = ${ir.toFixed(2)}（1.6超〜2.5未満）：境界域です。`;
+      } else {
+        irCls='hi'; irLine=`HOMA-IR = ${ir.toFixed(2)}（2.5以上）：インスリン抵抗性を示唆します。`;
+      }
+
+      const rank={ok:0,brd:1,hi:2};
+      const cls=rank[betaCls]>=rank[irCls]?betaCls:irCls;
+      const icon=cls==='ok'?'✅':(cls==='brd'?'⚠️':'🔴');
+      return {
+        results:[{label:'HOMA-β',value:beta,decimals:1,unit:'%'},{label:'HOMA-IR',value:ir,decimals:2,unit:''}],
+        interpretation:{cls,html:`<strong>${icon} 判定</strong><br>${betaLine}<br>${irLine}<br><span style="font-size:.78rem">HOMAは空腹・定常状態での簡易指標であり、急性疾患、著明な高血糖、インスリン治療などでは解釈に注意してください。</span>`}
+      };
+    }
+  },
+  {
+    id:'cpi', title:'Cペプチドインデックス (CPI) ＋ SUIT index',
+    desc:'空腹時血糖と空腹時CペプチドからCPIとSUIT indexを同時に算出します。いずれも内因性インスリン分泌能の参考指標で、腎機能低下ではCペプチドが高くなり過大評価し得ます。',
+    inputs:[
+      {label:'空腹時血糖',unit:'mg/dL',ph:'150'},
+      {label:'空腹時Cペプチド',unit:'ng/mL',ph:'1.5'},
+      {label:'eGFR（任意）',unit:'mL/分/1.73m²',ph:'60',optional:true},
+    ],
+    validate:(v)=>{
+      const [glu,cp,egfr]=v;
+      if(isNaN(glu)||isNaN(cp)) return '空腹時血糖とCペプチドを入力してください。';
+      if(glu<=0||cp<=0) return '正の値を入力してください。';
+      if(!isNaN(egfr)&&egfr<=0) return 'eGFRは正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [glu,cp,egfr]=v;
+      const cpi=(cp/glu)*100;
+      const suit=glu>61.7 ? 1500*cp/(glu-61.7) : NaN;
+      let cls,main;
+      if(cpi<0.8){
+        cls='hi'; main=`CPI = ${cpi.toFixed(2)}（0.8未満）：内因性インスリン分泌低下を示唆し、インスリン必要性が高い群で多くみられる範囲です。`;
+      } else if(cpi<1.2){
+        cls='brd'; main=`CPI = ${cpi.toFixed(2)}（0.8〜1.2未満）：境界域の参考値です。`;
+      } else {
+        cls='ok'; main=`CPI = ${cpi.toFixed(2)}（1.2以上）：内因性インスリン分泌が比較的保たれていることを示唆します。`;
+      }
+      let suitLine;
+      if(isNaN(suit)){
+        suitLine='SUIT indexは空腹時血糖が61.7 mg/dL以下では式の分母が0以下となるため算出できません。';
+      } else if(suit<23.5){
+        suitLine=`SUIT index = ${suit.toFixed(1)}。日本人2型糖尿病の入院患者を対象とした研究では23.5未満が、80%以上の特異度で将来のインスリン必要性を予測する参考カットオフとして報告されています。ただし普遍的な診断基準ではありません。`;
+      } else {
+        suitLine=`SUIT index = ${suit.toFixed(1)}。研究上の23.5未満というインスリン必要性予測の参考カットオフには該当しませんが、血糖・BMI・病期により最適カットオフは変動します。`;
+      }
+      const renal = !isNaN(egfr)&&egfr<60
+        ? `<br><strong>⚠️ 腎機能低下あり：</strong>eGFR ${egfr.toFixed(1)}。Cペプチドは腎で代謝されるため、CPI・SUITとも実際の分泌能より高く見える可能性があります。`
+        : '<br><span style="font-size:.78rem">Cペプチドは腎機能の影響を受けます。腎機能低下例では過大評価に注意してください。</span>';
+      const results=[{label:'CPI',value:cpi,decimals:2,unit:''}];
+      if(!isNaN(suit)) results.push({label:'SUIT index',value:suit,decimals:1,unit:'%'});
+      else results.push({label:'SUIT index',text:'算出不可'});
+      return {results,interpretation:{cls,html:`<strong>参考判定</strong><br>${main}<br>${suitLine}${renal}<br><span style="font-size:.78rem">SUIT = 1500×空腹時Cペプチド/(空腹時血糖−61.7)。CPI・SUITはいずれも単独で治療法を決定する指標ではありません。</span>`}};
+    }
+  },
+  {
+    id:'ogtt75', title:'75gOGTT判定（一般成人／妊娠糖尿病）',
+    desc:'75g経口ブドウ糖負荷試験を、日本糖尿病学会2024の一般成人（正常型・境界型・糖尿病型）または妊娠糖尿病（GDM）の基準で判定します。一般成人では空腹時と2時間値が判定に必須です。妊娠では空腹時・1時間・2時間値を用い、妊娠中の明らかな糖尿病（overt diabetes in pregnancy）にも注意して表示します。',
+    inputs:[
+      {label:'判定モード',type:'select',options:[{value:'general',label:'一般成人：正常型／境界型／糖尿病型'},{value:'pregnancy',label:'妊娠：妊娠糖尿病（GDM）'}]},
+      {label:'空腹時血糖',unit:'mg/dL',ph:'95'},
+      {label:'1時間血糖（一般成人では任意）',unit:'mg/dL',ph:'170',optional:true},
+      {label:'2時間血糖',unit:'mg/dL',ph:'130'},
+      {label:'HbA1c（妊娠時は任意・overt DM確認用）',unit:'%',ph:'5.8',optional:true},
+    ],
+    validate:(v)=>{
+      const [mode,fpg,g1,g2,hba1c]=v;
+      if(isNaN(fpg)||isNaN(g2)) return '空腹時血糖と2時間血糖を入力してください。';
+      if(fpg<=0||g2<=0) return '血糖値は正の値を入力してください。';
+      if(mode==='pregnancy' && (isNaN(g1)||g1<=0)) return '妊娠糖尿病判定では1時間血糖も入力してください。';
+      if(!isNaN(g1)&&g1<=0) return '1時間血糖は正の値を入力してください。';
+      if(!isNaN(hba1c)&&hba1c<=0) return 'HbA1cは正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [mode,fpg,g1,g2,hba1c]=v;
+      if(mode==='general'){
+        let type, cls, subtype=[];
+        if(fpg>=126 || g2>=200){
+          type='糖尿病型'; cls='hi';
+        } else if(fpg<110 && g2<140){
+          type='正常型'; cls='ok';
+          if(fpg>=100) subtype.push('空腹時血糖100〜109 mg/dL：正常高値');
+        } else {
+          type='境界型'; cls='brd';
+          if(fpg>=110 && fpg<=125 && g2<140) subtype.push('IFG（空腹時血糖異常）');
+          if(fpg<126 && g2>=140 && g2<=199) subtype.push('IGT（耐糖能異常）');
+          if(fpg>=110 && fpg<=125 && g2>=140 && g2<=199) subtype=['IFG＋IGT'];
+        }
+        const oneHour = !isNaN(g1) ? `1時間値 ${g1.toFixed(0)} mg/dL。一般成人の正常型・境界型・糖尿病型の分類自体は空腹時値と2時間値で行います。1時間値が高い例は、正常型でも将来の糖尿病進展リスク評価の参考になります。` : '1時間値は未入力です（一般成人の型判定には必須ではありません）。';
+        const html = `<strong>${type}</strong><br>`
+          + `一般成人の75gOGTTは、空腹時 <110 mg/dL かつ2時間 <140 mg/dLで正常型、空腹時 ≥126 mg/dL または2時間 ≥200 mg/dLで糖尿病型、それ以外を境界型と判定します。<br>`
+          + (subtype.length?`<strong>参考分類：</strong>${subtype.join('／')}<br>`:'')
+          + `${oneHour}<br><br>`
+          + `<strong>重要：</strong>「糖尿病型」が1回確認されただけで直ちに糖尿病と確定するとは限りません。日本糖尿病学会の診断フローに従い、別日の再検、HbA1c、典型症状、糖尿病網膜症などを含めて診断してください。診断用血糖値は静脈血漿値を用います。`;
+        return {sections:[
+          {title:'75gOGTT 判定',results:[{label:'判定',text:type,wide:true},{label:'空腹時',value:fpg,decimals:0,unit:'mg/dL'},{label:'2時間',value:g2,decimals:0,unit:'mg/dL'}]},
+          ...(subtype.length?[{title:'参考サブタイプ',results:subtype.map(x=>({label:'分類',text:x,wide:true}))}]:[])
+        ],interpretation:{cls,html}};
+      }
+
+      const gdmHits=[];
+      if(fpg>=92) gdmHits.push('空腹時 ≥92 mg/dL');
+      if(g1>=180) gdmHits.push('1時間 ≥180 mg/dL');
+      if(g2>=153) gdmHits.push('2時間 ≥153 mg/dL');
+      const overtFpg=fpg>=126;
+      const overtA1c=!isNaN(hba1c)&&hba1c>=6.5;
+      const overt2h=g2>=200;
+      let status,cls,extra='';
+      if(overtFpg || overtA1c){
+        status='妊娠中の明らかな糖尿病を満たす'; cls='hi';
+        extra='GDMではなく「妊娠中の明らかな糖尿病」として扱う基準に該当します。分娩後に糖尿病診断を再確認します。';
+      } else if(gdmHits.length){
+        status='妊娠糖尿病（GDM）基準を満たす'; cls='hi';
+        extra = overt2h
+          ? '2時間値が200 mg/dL以上です。GDM基準は満たしますが、産婦人科診療ガイドラインでは「妊娠中の明らかな糖尿病」の存在を念頭に、空腹時血糖≥126 mg/dLまたはHbA1c≥6.5%を満たすか確認し、より厳重に評価するよう求めています。'
+          : '75gOGTTの3基準のうち1点以上を満たすためGDMと判定します。';
+      } else {
+        status='GDM基準を満たさない'; cls='ok';
+        extra='今回入力した75gOGTT値ではGDMの診断基準に該当しません。';
+      }
+      const html=`<strong>${status}</strong><br>${extra}<br><br>`
+        + `<strong>GDM基準：</strong>空腹時 ≥92、1時間 ≥180、2時間 ≥153 mg/dLのうち1点以上。<br>`
+        + `<strong>妊娠中の明らかな糖尿病：</strong>空腹時 ≥126 mg/dL または HbA1c ≥6.5%。随時血糖または75gOGTT 2時間値 ≥200 mg/dLでは、その存在を念頭に追加確認します。<br>`
+        + `<span style="font-size:.78rem">GDM基準の根拠となったHAPO Studyは主として妊娠24〜32週が対象です。妊娠初期の解釈では、明らかな糖尿病の除外と施設・産科の運用を優先してください。</span>`;
+      const rows=[
+        {label:'空腹時',text:`${fpg.toFixed(0)} / 92`,unit:'mg/dL'},
+        {label:'1時間',text:`${g1.toFixed(0)} / 180`,unit:'mg/dL'},
+        {label:'2時間',text:`${g2.toFixed(0)} / 153`,unit:'mg/dL'},
+      ];
+      if(!isNaN(hba1c)) rows.push({label:'HbA1c',text:`${hba1c.toFixed(1)} / 6.5`,unit:'%'});
+      return {sections:[
+        {title:'妊娠75gOGTT',results:rows},
+        {title:'総合判定',results:[{label:'判定',text:status,wide:true},{label:'GDM基準該当数',text:`${gdmHits.length}点`,wide:true}]}
+      ],interpretation:{cls,html}};
+    }
+  },
+  {
+    id:'glucagon-cpr', title:'グルカゴン負荷試験（Cペプチド・インスリン分泌予備能）',
+    desc:'膵β細胞の内因性インスリン分泌予備能をCペプチドで評価する試験です。一般的な方法は、前夜から絶食し早朝空腹時に血清Cペプチドを採血 → グルカゴン1 mgを静注 → 5〜6分後（施設により10分も追加）に再度Cペプチドを採血します。ΔCPR＝負荷後CPR−負荷前CPRを計算します。',
+    inputs:[
+      {label:'負荷前（空腹時）Cペプチド',unit:'ng/mL',ph:'1.2'},
+      {label:'グルカゴン負荷5〜6分後 Cペプチド',unit:'ng/mL',ph:'3.5'},
+      {label:'eGFR（任意）',unit:'mL/分/1.73m²',ph:'70',optional:true},
+    ],
+    validate:(v)=>{
+      const [pre,post,egfr]=v;
+      if(isNaN(pre)||isNaN(post)) return '負荷前と負荷5〜6分後のCペプチドを入力してください。';
+      if(pre<0||post<0) return 'Cペプチドは0以上の値を入力してください。';
+      if(!isNaN(egfr)&&egfr<=0) return 'eGFRは正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [pre,post,egfr]=v;
+      const delta=post-pre;
+      let label,cls;
+      if(post<1.0 && delta<0.5){
+        label='内因性インスリン分泌が著明に低下'; cls='hi';
+      } else if(post<2.0 && delta<1.0){
+        label='インスリン分泌予備能低下（インスリン依存状態に近い）'; cls='hi';
+      } else if(post>4.0 && delta>2.0){
+        label='インスリン分泌予備能は比較的保たれている'; cls='ok';
+      } else {
+        label='中間域／判定が一致しない'; cls='brd';
+      }
+      const renal = !isNaN(egfr) && egfr<60
+        ? `<br><strong>⚠️ 腎機能低下：</strong>eGFR ${egfr.toFixed(1)}。Cペプチドは腎で代謝されるため血中CPRが高めに出て、分泌能を過大評価する可能性があります。`
+        : '<br><span style="font-size:.78rem">Cペプチドは腎機能の影響を受けます。腎機能低下例では判定に注意してください。</span>';
+      const html=`<strong>${label}</strong><br>`
+        + `負荷後CPR ${post.toFixed(2)} ng/mL、ΔCPR ${delta.toFixed(2)} ng/mL。<br>`
+        + `<strong>参考目安：</strong>負荷後CPR >4.0 かつ ΔCPR >2.0で分泌予備能が保たれている、負荷後CPR <2.0 かつ ΔCPR <1.0でインスリン依存状態に近い、負荷後CPR <1.0 かつ ΔCPR <0.5でインスリン依存状態を強く示唆する、とする国内ガイドライン上の参考値があります。${renal}<br><br>`
+        + `<strong>検査手順：</strong>前夜から絶食 → 0分Cペプチド採血 → グルカゴン1 mg静注 → 5〜6分後Cペプチド採血（施設により10分後も測定） → ΔCPRを計算。<br>`
+        + `<span style="font-size:.78rem">治療法は本試験だけで決定せず、血糖、HbA1c、ケトーシス、CPI、尿中CPR、自己抗体、腎機能、臨床経過などと合わせて判断してください。古い「インスリン依存／非依存」の病型用語そのものを確定する試験ではなく、現在は内因性インスリン分泌予備能の参考評価として解釈するのが適切です。</span>`;
+      return {sections:[
+        {title:'Cペプチド反応',results:[{label:'負荷前CPR',value:pre,decimals:2,unit:'ng/mL'},{label:'5〜6分後CPR',value:post,decimals:2,unit:'ng/mL'},{label:'ΔCPR',value:delta,decimals:2,unit:'ng/mL'}]},
+        {title:'参考判定',results:[{label:'内因性インスリン分泌予備能',text:label,wide:true}]}
+      ],interpretation:{cls,html}};
+    }
+  },
+  {
+    id:'insulinogenic', title:'インスリン分泌指数 (Insulinogenic Index)',
+    desc:'75g OGTTの0分・30分の血糖とIRIから早期インスリン分泌反応を評価します。日本糖尿病学会では糖尿病患者では0.4以下となることが多く、境界型でも0.4以下では糖尿病への進展率が高いとされています。ただし本指数単独で糖尿病を診断するものではなく、肥満度や空腹時血糖なども踏まえて解釈します。',
+    inputs:[{label:'血糖 0分',unit:'mg/dL',ph:'95'},{label:'血糖 30分',unit:'mg/dL',ph:'160'},{label:'IRI 0分',unit:'μU/mL',ph:'6.0'},{label:'IRI 30分',unit:'μU/mL',ph:'30'}],
+    validate:(v)=> baseValidate(v) || (v[1]-v[0]<=0 ? '30分血糖値は0分血糖値より高い値を入力してください。' : null),
+    compute:(v)=>{
+      const val=(v[3]-v[2])/(v[1]-v[0]);
+      const interp = val<=0.4
+        ? {cls:'hi', html:`<strong>⚠️ 早期インスリン分泌反応低下</strong><br>Insulinogenic Index = ${val.toFixed(3)}（0.4以下）。糖尿病患者でみられやすく、境界型では将来の糖尿病進展リスクが高いとされます。<br>この指標単独で糖尿病を診断することはできません。`}
+        : {cls:'ok', html:`<strong>参考：0.4超</strong><br>Insulinogenic Index = ${val.toFixed(3)}。早期分泌低下の目安（0.4以下）には該当しませんが、肥満度・血糖値・OGTT全体を含めて評価してください。`};
+      return {results:[{label:'Insulinogenic Index',value:val,decimals:3,unit:''}], interpretation:interp};
+    }
+  },
+  {
+    id:'ga-hba1c', title:'GAのHbA1c換算（参考）',
+    desc:'グリコアルブミン(GA)からHbA1cを概算します。GAとHbA1cは反映期間や影響因子が異なるため、換算値は参考値です。',
+    inputs:[{label:'グリコアルブミン (GA)',unit:'%',ph:'18.0'}],
+    validate:(v)=> baseValidate(v),
+    compute:(v)=>{
+      const val=0.216*v[0]+2.978;
+      return {results:[{label:'推定HbA1c',value:val,decimals:2,unit:'%'}],interpretation:{cls:'brd',html:`<strong>参考換算</strong><br>推定HbA1c = 0.216 × GA + 2.978 = ${val.toFixed(2)}%。<br><span style="font-size:.78rem">GA/HbA1c比は、アルブミン代謝・赤血球寿命・甲状腺機能・肝疾患・腎不全/高度蛋白尿・妊娠・ステロイド治療などで変化します。該当例では換算値を診断や治療目標に用いないでください。</span>`}};
+    }
+  },
+  {
+    id:'siadh', title:'SIADH診断基準（2023年版）＋副腎・甲状腺数値判定',
+    desc:'日本内分泌学会2023年版のSIADH診断基準をチェックします。副腎皮質機能はコルチゾール（採血時刻）・ACTH・迅速ACTH負荷後コルチゾールから、甲状腺機能はTSH・FT4から「機能低下を示唆／否定的／追加評価が必要」を自動判定し、SIADHの除外診断に組み込みます。カットオフは測定法・施設基準で変わるため参考判定です。',
+    inputs:[
+      {label:'脱水の所見', type:'select', options:[
+        {value:'unknown',label:'未評価'},{value:'no',label:'認めない'},{value:'yes',label:'認める'}
+      ]},
+      {label:'血清Na',unit:'mEq/L',ph:'128'},
+      {label:'血漿浸透圧（実測）',unit:'mOsm/kg',ph:'268'},
+      {label:'低Na・低浸透圧下での血漿AVP', type:'select', options:[
+        {value:'unknown',label:'未測定／判定不能'},{value:'notsuppressed',label:'抑制されていない'},{value:'suppressed',label:'抑制されている'}
+      ]},
+      {label:'尿浸透圧',unit:'mOsm/kg',ph:'420'},
+      {label:'尿中Na濃度',unit:'mEq/L',ph:'65'},
+      {label:'尿検体', type:'select', options:[
+        {value:'timed',label:'蓄尿／一定時間尿'},{value:'spot',label:'随時尿'}
+      ]},
+      {label:'腎機能', type:'select', options:[
+        {value:'unknown',label:'未評価'},{value:'normal',label:'正常'},{value:'abnormal',label:'異常'}
+      ]},
+      {label:'コルチゾール採血時刻', type:'select', options:[
+        {value:'morning',label:'早朝（概ね6〜10時）'},{value:'random',label:'その他の時刻'},{value:'unknown',label:'未測定'}
+      ]},
+      {label:'血清コルチゾール',unit:'μg/dL',ph:'12.0',optional:true},
+      {label:'ACTH（任意）',unit:'pg/mL',ph:'25',optional:true},
+      {label:'ACTH施設上限（任意）',unit:'pg/mL',ph:'60',optional:true},
+      {label:'迅速ACTH後コルチゾール頂値（任意）',unit:'μg/dL',ph:'20',optional:true},
+      {label:'ステロイド投与中', type:'select', options:[
+        {value:'no',label:'なし'},{value:'yes',label:'あり（判定に影響）'}
+      ]},
+      {label:'TSH（任意）',unit:'μIU/mL',ph:'2.0',optional:true},
+      {label:'FT4（任意）',unit:'ng/dL',ph:'1.1',optional:true},
+      {label:'TSH施設上限（任意）',unit:'μIU/mL',ph:'4.0',optional:true},
+      {label:'FT4施設下限（任意）',unit:'ng/dL',ph:'0.9',optional:true},
+      {label:'明らかな細胞外液量増加（浮腫・腹水など）', type:'select', options:[
+        {value:'unknown',label:'未評価'},{value:'no',label:'認めない'},{value:'yes',label:'認める'}
+      ]},
+      {label:'血清尿酸（参考）',unit:'mg/dL',ph:'3.2',optional:true},
+      {label:'血漿レニン活性 PRA（参考）',unit:'ng/mL/h',ph:'1.2',optional:true},
+    ],
+    validate:(v)=>{
+      const [dehyd,na,posm,avp,uosm,una,,renal,cortTime,cort,acth,acthULN,acthPeak,steroid,tsh,ft4,tshULN,ft4LLN,overload,ua,pra]=v;
+      if([na,posm,uosm,una].some(x=>isNaN(x))) return '血清Na、実測血漿浸透圧、尿浸透圧、尿中Na濃度を入力してください。';
+      if([na,posm,uosm,una].some(x=>x<=0)) return 'Na・浸透圧・尿中Naは正の値を入力してください。';
+      for(const [x,n] of [[cort,'コルチゾール'],[acth,'ACTH'],[acthULN,'ACTH施設上限'],[acthPeak,'迅速ACTH後コルチゾール'],[tsh,'TSH'],[ft4,'FT4'],[tshULN,'TSH施設上限'],[ft4LLN,'FT4施設下限'],[ua,'血清尿酸'],[pra,'PRA']]){
+        if(!isNaN(x) && x<0) return `${n}は0以上の値を入力してください。`;
+      }
+      if(cortTime!=='unknown' && isNaN(cort) && isNaN(acthPeak)) return '副腎機能を数値判定する場合は血清コルチゾールまたは迅速ACTH後コルチゾール頂値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [dehyd,na,posm,avp,uosm,una,urineType,renal,cortTime,cort,acth,acthULN,acthPeak,steroid,tsh,ft4,tshULNin,ft4LLNin,overload,ua,pra]=v;
+
+      // ---- adrenal screening ----
+      let adrenalState=null, adrenalText='未評価', adrenalDetail=[];
+      if(steroid==='yes'){
+        adrenalState=null;
+        adrenalText='ステロイド投与中：数値のみでは判定困難';
+        adrenalDetail.push('外因性グルココルチコイドはACTH・コルチゾール測定とHPA軸評価に影響します。投与薬・用量・最終投与時刻を踏まえて評価してください。');
+      } else if(!isNaN(acthPeak)){
+        if(acthPeak>=18){ adrenalState=true; adrenalText='迅速ACTH頂値≥18：従来基準では副腎不全に否定的'; }
+        else { adrenalState=false; adrenalText='迅速ACTH頂値<18：副腎予備能低下を疑う'; }
+        adrenalDetail.push('迅速ACTH負荷の18 μg/dLは従来の日本内分泌学会基準に基づく目安で、現在の測定系では施設ごとに低いカットオフを採用する場合があります。');
+      } else if(!isNaN(cort)){
+        if(cortTime==='morning'){
+          if(cort>=18){ adrenalState=true; adrenalText='早朝コルチゾール≥18：副腎不全に否定的（従来目安）'; }
+          else if(cort<4){ adrenalState=false; adrenalText='早朝コルチゾール<4：副腎不全を強く疑う'; }
+          else { adrenalState=null; adrenalText='早朝コルチゾール4〜18：判定保留、刺激試験を検討'; }
+        } else {
+          if(cort<4){ adrenalState=false; adrenalText='非早朝コルチゾール低値：副腎不全を疑うが採血時刻の影響あり'; }
+          else { adrenalState=null; adrenalText='非早朝コルチゾール：単独では副腎不全を除外できない'; }
+        }
+      }
+      if(!isNaN(cort) && !isNaN(acth) && adrenalState===false){
+        if(!isNaN(acthULN) && acth>acthULN*2) adrenalDetail.push('低コルチゾール＋ACTHが施設上限の2倍超：原発性副腎不全を支持するパターンです。');
+        else adrenalDetail.push('低コルチゾール時のACTHが高値なら原発性、低値〜不適切正常なら中枢性副腎不全を考慮します。');
+      }
+
+      // ---- thyroid screening ----
+      const tshULN=!isNaN(tshULNin)?tshULNin:4.0;
+      const ft4LLN=!isNaN(ft4LLNin)?ft4LLNin:0.9;
+      let thyroidState=null, thyroidText='未評価', thyroidDetail=[];
+      if(!isNaN(ft4)){
+        if(ft4<ft4LLN){
+          thyroidState=false;
+          if(!isNaN(tsh) && tsh>tshULN) thyroidText='FT4低値＋TSH高値：原発性甲状腺機能低下症を示唆';
+          else if(!isNaN(tsh)) thyroidText='FT4低値＋TSH非高値：中枢性甲状腺機能低下症を考慮';
+          else thyroidText='FT4低値：甲状腺機能低下を疑う';
+        } else {
+          thyroidState=true;
+          if(!isNaN(tsh) && tsh>tshULN) thyroidText='FT4保たれる＋TSH高値：顕性甲状腺機能低下は否定的（潜在性を考慮）';
+          else thyroidText='FT4が施設下限以上：顕性甲状腺機能低下に否定的';
+        }
+      }
+      thyroidDetail.push(`FT4下限 ${ft4LLN.toFixed(2)} ng/dL、TSH上限 ${tshULN.toFixed(2)} μIU/mLとして参考判定しています。施設基準を入力した場合はその値を使用します。`);
+
+      const criteria = [
+        {key:'dehyd', label:'脱水所見なし', state:dehyd==='unknown'?null:dehyd==='no'},
+        {key:'na', label:'血清Na <135', state:na<135},
+        {key:'posm', label:'血漿浸透圧 <280', state:posm<280},
+        {key:'avp', label:'AVPが抑制されていない', state:avp==='unknown'?null:avp==='notsuppressed'},
+        {key:'uosm', label:'尿浸透圧 >100', state:uosm>100},
+        {key:'una', label:'尿Na ≥20', state:una>=20},
+        {key:'renal', label:'腎機能正常', state:renal==='unknown'?null:renal==='normal'},
+        {key:'adrenal', label:'副腎皮質機能正常', state:adrenalState},
+        {key:'thyroid', label:'顕性甲状腺機能低下なし', state:thyroidState},
+      ];
+
+      const unknown = criteria.filter(c=>c.state===null);
+      const failed = criteria.filter(c=>c.state===false);
+      const formalAll = failed.length===0 && unknown.length===0;
+      let overall, cls;
+      if(formalAll && overload==='no') { overall='SIADHの入力上の検査基準に合致（除外診断が必要）'; cls='hi'; }
+      else if(formalAll && overload==='unknown') { overall='検査基準に合致・体液量評価未確認：判定保留'; cls='brd'; }
+      else if(formalAll && overload==='yes') { overall='形式上は基準を満たすが、細胞外液量過剰の鑑別が必要'; cls='brd'; }
+      else if(failed.length>0) { overall='SIADH確実例の診断基準を満たさない'; cls='brd'; }
+      else { overall='判定保留：未評価／判定保留項目あり'; cls='brd'; }
+
+      const mark = s => s===true?'✓ 満たす':s===false?'✗ 満たさない':'— 未評価/保留';
+      const checklist = criteria.map(c=>({label:c.label,text:mark(c.state)}));
+      const endoResults=[
+        {label:'副腎機能',text:adrenalText,wide:true},
+        {label:'甲状腺機能',text:thyroidText,wide:true},
+      ];
+      if(!isNaN(cort)) endoResults.push({label:'コルチゾール',value:cort,decimals:1,unit:'μg/dL'});
+      if(!isNaN(acthPeak)) endoResults.push({label:'迅速ACTH後頂値',value:acthPeak,decimals:1,unit:'μg/dL'});
+      if(!isNaN(tsh)) endoResults.push({label:'TSH',value:tsh,decimals:2,unit:'μIU/mL'});
+      if(!isNaN(ft4)) endoResults.push({label:'FT4',value:ft4,decimals:2,unit:'ng/dL'});
+
+      const refs=[];
+      if(!isNaN(ua)) refs.push({label:'血清尿酸',text:`${ua.toFixed(1)} mg/dL ${ua<=5?'（≤5：参考所見に合致）':'（>5）'}`});
+      if(!isNaN(pra)) refs.push({label:'PRA',text:`${pra.toFixed(2)} ng/mL/h ${pra<=5?'（≤5：参考所見に合致）':'（>5）'}`});
+      if(refs.length===0) refs.push({label:'参考所見',text:'尿酸・PRAは未入力',wide:true});
+
+      const diffs=[];
+      if(na>=135) diffs.push('血清Naが135 mEq/L以上で、SIADH診断基準の低Na血症を満たしません。');
+      if(posm>=280) diffs.push('低張性低Na血症ではありません。高血糖・マンニトールなどの高張性低Na血症、偽性低Na血症などを確認してください。');
+      if(uosm<=100) diffs.push('尿浸透圧≤100 mOsm/kgはAVP作用が十分抑制された希釈尿で、原発性多飲や低溶質摂取などを考慮します。');
+      if(una<20) diffs.push('尿Na<20 mEq/Lでは循環血漿量低下や有効循環血漿量低下を考慮します（摂取量・利尿薬・採尿条件でも変動）。');
+      if(dehyd==='yes') diffs.push('脱水所見があるため、下痢・嘔吐・利尿薬・塩類喪失性腎症・副腎不全などの低容量性低Na血症を優先します。');
+      if(overload==='yes') diffs.push('浮腫・腹水などがある場合は心不全・肝硬変・ネフローゼ症候群などを除外してください。');
+      if(renal==='abnormal') diffs.push('腎機能異常があり、自由水排泄障害による低Na血症を考慮します。');
+      if(adrenalState===false) diffs.push('副腎不全が疑われます。SIADHと診断する前に副腎不全を評価・治療してください。');
+      if(adrenalState===null) diffs.push('副腎不全の除外が完了していません。早朝コルチゾール、ACTH、必要に応じ迅速ACTH負荷などを検討してください。');
+      if(thyroidState===false) diffs.push('FT4低値で甲状腺機能低下が疑われます。TSHとの組合せから原発性／中枢性を鑑別してください。');
+      if(thyroidState===null) diffs.push('甲状腺機能低下の除外が完了していません。TSH・FT4を測定してください。');
+      if(avp==='suppressed') diffs.push('低Na・低浸透圧下でAVPが抑制されており、SIADHのAVP所見に合致しません。');
+      if(avp==='unknown') diffs.push('血漿AVPの抑制が評価されていないため、2023年版の「確実例」判定はできません。');
+      if(urineType==='spot') diffs.push('尿Naは随時尿では変動が大きいため、臨床状況と採尿条件を併せて評価してください。');
+
+      const reason = formalAll
+        ? '日本内分泌学会2023年版の主症候・検査所見をすべて満たします。'
+        : failed.length ? `満たさない項目：${failed.map(c=>c.label).join('、')}。` : `未評価/保留項目：${unknown.map(c=>c.label).join('、')}。`;
+      const differentialText = diffs.length ? `<br><br><strong>鑑別・次の評価：</strong><br>${diffs.join('<br>')}` : '';
+      const severity = na<120 ? '<br><strong>⚠️ 血清Na <120 mEq/Lです。</strong> 神経症状や発症速度を確認し、重症低Na血症として緊急度を評価してください。' : '';
+      const endoNote=[...adrenalDetail,...thyroidDetail].join('<br>');
+
+      return {
+        sections:[
+          {title:'総合判定',results:[
+            {label:'SIADH判定',text:overall,wide:true},
+            {label:'血清Na',value:na,decimals:1,unit:'mEq/L'},
+            {label:'血漿浸透圧',value:posm,decimals:0,unit:'mOsm/kg'},
+            {label:'尿浸透圧',value:uosm,decimals:0,unit:'mOsm/kg'},
+            {label:'尿Na',value:una,decimals:1,unit:'mEq/L'}
+          ]},
+          {title:'副腎・甲状腺の数値判定',results:endoResults},
+          {title:'日本内分泌学会2023 診断基準チェック',results:checklist},
+          {title:'参考所見',results:refs}
+        ],
+        interpretation:{cls,html:`<strong>${formalAll && overload!=='yes'?'🔴':'⚠️'} ${overall}</strong><br>${reason}${differentialText}${severity}<br><br><strong>数値判定の注意：</strong><br>${endoNote}<br><br>SIADHは低張性低Na血症の除外診断です。薬剤、体液量、心不全・肝硬変・ネフローゼ、塩類喪失、腎機能障害なども臨床的に検討してください。`}
+      };
+    }
+  },
+  {
+    id:'adrenal-stress-cover', title:'副腎皮質機能低下：身体的ストレス時のステロイドカバー',
+    desc:'副腎皮質機能低下症で身体的ストレスが加わる際のグルココルチコイド補充量の目安です。添付資料「虎の門病院内分泌クリニカルプラクティス」表3の内容を、手術・処置／疾患ごとの選択式に整理しています（同表は Jung C, et al. Med J Aust 2008;188:409 を引用改変）。',
+    inputs:[
+      {label:'臨床状況を選択',type:'select',options:[
+        {value:'s-minimal',label:'【手術・処置】1時間以内の局所小麻酔手術・歯科治療（Minimal）'},
+        {value:'s-minor-procedure',label:'【手術・処置】鼠径ヘルニア手術・大腸内視鏡（Minor）'},
+        {value:'s-minor-long',label:'【手術・処置】1時間以上を要する局所小麻酔手術・歯科手術（Minor）'},
+        {value:'s-moderate',label:'【手術】胆摘・大腸部分切除・人工関節置換・子宮摘出（Moderate）'},
+        {value:'s-severe',label:'【手術】胸部/心臓・膵頭十二指腸切除・食道癌・肝切除・下垂体（Severe）'},
+        {value:'s-critical',label:'【重症】重症外傷・重症合併症（Critical illness / ICU）'},
+        {value:'m-minimal',label:'【疾患】発熱を伴わない風邪・上気道炎（Minimal）'},
+        {value:'m-minor',label:'【疾患】ウイルス感染・気管支炎・膀胱炎・蜂窩織炎（Minor）'},
+        {value:'m-moderate',label:'【疾患】急性胃腸炎・急性肺炎・急性腎盂腎炎（Moderate）'},
+        {value:'m-severe',label:'【疾患】急性膵炎・心筋梗塞・出産（Severe）'},
+        {value:'m-critical',label:'【疾患】敗血症（Critical illness / ICU）'}
+      ]}
+    ],
+    validate:(v)=> !v[0] ? '臨床状況を選択してください。' : null,
+    compute:(v)=>{
+      const rows={
+        's-minimal':{
+          level:'Minimal',kind:'手術・処置',example:'1時間以内の局所小麻酔手術、歯科治療',
+          cover:'通常補充量のまま',detail:'例：コートリル 15 mg/日。'
+        },
+        's-minor-procedure':{
+          level:'Minor',kind:'手術・処置',example:'鼠径ヘルニア手術、大腸内視鏡',
+          cover:'処置時にソル・コーテフ 25 mg 静注',detail:'その後は通常どおり。'
+        },
+        's-minor-long':{
+          level:'Minor',kind:'手術・処置',example:'1時間以上を要する局所小麻酔手術、歯科手術',
+          cover:'コートリルを通常量の2倍量で内服',detail:'翌日から通常どおり。'
+        },
+        's-moderate':{
+          level:'Moderate',kind:'手術',example:'胆摘手術、大腸部分切除、人工関節置換、子宮摘出手術',
+          cover:'ソル・コーテフ 25 mg を8時間ごとに静注（75 mg/日）',detail:'数日かけて漸減し、合併症・発熱がなければ通常補充量に戻す。'
+        },
+        's-severe':{
+          level:'Severe',kind:'手術',example:'胸部・心臓手術、膵頭十二指腸切除術、食道癌手術、肝切除、下垂体手術',
+          cover:'ソル・コーテフ 50 mg を8時間ごとに静注（150 mg/日）',detail:'数日かけて漸減する。合併症・発熱がなく、食事再開となれば通常補充量に戻す。'
+        },
+        's-critical':{
+          level:'Critical illness / ICU',kind:'重症',example:'重症外傷、重症合併症',
+          cover:'ソル・コーテフ 50 mg を6時間ごとに静注（200 mg/日）',detail:'または 200 mg を24時間かけて持続静注。'
+        },
+        'm-minimal':{
+          level:'Minimal',kind:'疾患',example:'発熱を伴わない風邪、上気道炎',
+          cover:'通常補充量のまま',detail:'例：コートリル 15 mg/日。'
+        },
+        'm-minor':{
+          level:'Minor',kind:'疾患',example:'ウイルス感染、気管支炎、膀胱炎、蜂窩織炎',
+          cover:'疾患が回復するまでコートリルを通常量の2〜3倍量で内服',detail:'表の目安：30〜60 mg/日を3分割。'
+        },
+        'm-moderate':{
+          level:'Moderate',kind:'疾患',example:'急性胃腸炎、急性肺炎、急性腎盂腎炎',
+          cover:'疾患が回復するまでソル・コーテフ 25 mg を8時間ごとに静注（75 mg/日）',detail:''
+        },
+        'm-severe':{
+          level:'Severe',kind:'疾患',example:'急性膵炎、心筋梗塞、出産',
+          cover:'ソル・コーテフ 50 mg を8時間ごとに静注（150 mg/日）',detail:'臨床症状の改善とともに漸減する。'
+        },
+        'm-critical':{
+          level:'Critical illness / ICU',kind:'疾患',example:'敗血症',
+          cover:'ソル・コーテフ 50 mg を6時間ごとに静注（200 mg/日）',detail:'または 200 mg を24時間かけて持続静注。'
+        }
+      };
+      const d=rows[v[0]];
+      const cls=(d.level==='Severe'||d.level.indexOf('Critical')===0)?'hi':(d.level==='Minimal'?'ok':'brd');
+      const icon=cls==='hi'?'🔴':(cls==='brd'?'⚠️':'✅');
+      return {
+        sections:[
+          {title:'ストレス分類',results:[
+            {label:'区分',text:d.level,wide:true},
+            {label:'状況',text:d.kind},
+            {label:'代表例',text:d.example,wide:true}
+          ]},
+          {title:'ステロイドカバーの目安',results:[
+            {label:'補充量',text:d.cover,wide:true},
+            ...(d.detail?[{label:'その後',text:d.detail,wide:true}]:[])
+          ]}
+        ],
+        interpretation:{cls,html:`<strong>${icon} ${d.level} stress：補充の目安</strong><br>${d.cover}${d.detail?'。'+d.detail:''}<br><br><span style="font-size:.78rem"><strong>出典：</strong>「虎の門病院内分泌クリニカルプラクティス」表3「身体的ストレスに対する補充量の目安」（Jung C, et al. Med J Aust 2008;188:409 より引用改変）。<br><strong>注意：</strong>本項目は添付資料の表を選択式に再構成した参考表示です。実際の投与は患者の循環動態、経口摂取可否、合併症、使用中のステロイド、施設プロトコル等を踏まえて医師が判断してください。</span>`}
+      };
+    }
+  },
+  {
+    id:'ldl-risk', title:'LDLコレステロールのリスク分類・管理目標',
+    desc:'動脈硬化性疾患予防ガイドライン2022年版（日本動脈硬化学会）に基づき、既往・合併症の有無および久山町スコアからリスク区分とLDL-C／Non-HDL-C管理目標を判定します。久山町スコアは40〜79歳が対象です。',
+    inputs:[
+      {label:'冠動脈疾患またはアテローム血栓性脳梗塞の既往', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'（既往ありの場合）急性冠症候群・FH・糖尿病・多発血管病変のいずれかを合併', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'糖代謝異常', type:'select', options:[{value:'none',label:'なし'},{value:'igt',label:'耐糖能異常（糖尿病ではない）'},{value:'dm',label:'糖尿病'}]},
+      {label:'（糖尿病の場合）網膜症・腎症・神経障害いずれかを合併', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'慢性腎臓病（CKD）', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'末梢動脈疾患（PAD）', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'性別', type:'select', options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'年齢',unit:'歳',ph:'55'},
+      {label:'収縮期血圧',unit:'mmHg',ph:'130'},
+      {label:'LDL-C',unit:'mg/dL',ph:'140'},
+      {label:'HDL-C',unit:'mg/dL',ph:'50'},
+      {label:'喫煙', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+    ],
+    validate:(v)=>{
+      const [cad,,dm,,ckd,pad,,age,sbp,ldl,hdl] = v;
+      if([age,sbp,ldl,hdl].some(x=>isNaN(x))) return '年齢・収縮期血圧・LDL-C・HDL-Cを入力してください。';
+      if([age,sbp,ldl,hdl].some(x=>x<=0)) return '正の値を入力してください。';
+      const overrideApplies = cad==='yes' || dm==='dm' || ckd==='yes' || pad==='yes';
+      if(!overrideApplies && (age<40 || age>79)) return '久山町スコアによる評価は40〜79歳が対象です（該当しない場合は既往・合併症の有無のみで判定してください）。';
+      return null;
+    },
+    compute:(v)=>{
+      const [cad,cadHigh,dm,dmComp,ckd,pad,sex,age,sbp,ldl,hdl,smoke] = v;
+
+      function withCurrent(category, ldlTarget, nonHdlTarget, reasonHtml){
+        const met = ldl < ldlTarget;
+        const cls = met ? 'ok' : 'hi';
+        const icon = met ? '✅' : '⚠️';
+        const html = `<strong>${icon} ${category}</strong><br>${reasonHtml}<br>`
+          + `現在のLDL-C ${ldl} mg/dL は、目標値（${ldlTarget}未満）を${met?'満たしています':'超えています'}。<br>`
+          + `TG：空腹時150未満・随時175未満、HDL-C：40以上が併せての目標値です。`;
+        return {
+          results:[
+            {label:'リスク区分', text:category},
+            {label:'LDL-C目標', text:`<${ldlTarget}`, unit:'mg/dL'},
+            {label:'Non-HDL-C目標', text:`<${nonHdlTarget}`, unit:'mg/dL'},
+          ],
+          interpretation:{cls, html}
+        };
+      }
+
+      if(cad==='yes'){
+        const strict = cadHigh==='yes';
+        return withCurrent(
+          strict?'二次予防（高リスク病態合併）':'二次予防',
+          strict?70:100, strict?100:130,
+          '冠動脈疾患またはアテローム血栓性脳梗塞の既往に基づく二次予防です。'
+        );
+      }
+      if(dm==='dm' || ckd==='yes' || pad==='yes'){
+        const strictDM = dm==='dm' && (dmComp==='yes' || pad==='yes' || smoke==='yes');
+        const reason = [dm==='dm'?'糖尿病':'', ckd==='yes'?'CKD':'', pad==='yes'?'末梢動脈疾患(PAD)':''].filter(Boolean).join('・');
+        return withCurrent(
+          '高リスク（一次予防）',
+          strictDM?100:120, strictDM?130:150,
+          `${reason}の合併により高リスクに分類されます。${strictDM?'糖尿病に細小血管症合併・PAD合併・喫煙のいずれかを伴うため、より厳格な目標値が適用されます。':''}`
+        );
+      }
+
+      const sexScore = sex==='male' ? 7 : 0;
+      const bpScore = sbp<120?0: sbp<130?1: sbp<140?2: sbp<160?3:4;
+      const dmScore = dm==='igt' ? 1 : 0;
+      const ldlScore = ldl<120?0: ldl<140?1: ldl<160?2:3;
+      const hdlScore = hdl<40?2: hdl<60?1:0;
+      const smkScore = smoke==='yes' ? 2 : 0;
+      const score = sexScore+bpScore+dmScore+ldlScore+hdlScore+smkScore;
+
+      let riskLabel;
+      if(age<50){ riskLabel = score<13?'低リスク':'中リスク'; }
+      else if(age<60){ riskLabel = score<8?'低リスク': score<19?'中リスク':'高リスク（一次予防）'; }
+      else if(age<70){ riskLabel = score<2?'低リスク': score<13?'中リスク':'高リスク（一次予防）'; }
+      else { riskLabel = score<8?'中リスク':'高リスク（一次予防）'; }
+
+      const targets = {
+        '低リスク':{ldl:160,nonHdl:190},
+        '中リスク':{ldl:140,nonHdl:170},
+        '高リスク（一次予防）':{ldl:120,nonHdl:150},
+      };
+      const t = targets[riskLabel];
+      return withCurrent(riskLabel, t.ldl, t.nonHdl, `久山町スコア ${score}点（年齢${age}歳）による一次予防リスク区分です。`);
+    }
+  },
+  {
+    id:'hisayama-score', title:'久山町スコア（10年ASCVDリスク）',
+    desc:'動脈硬化性疾患予防ガイドライン2022年版で用いられる久山町スコアにより、40〜79歳の一次予防患者の10年間の冠動脈疾患＋アテローム血栓性脳梗塞リスクを低・中・高に分類します。',
+    inputs:[
+      {label:'年齢',unit:'歳',ph:'62'},
+      {label:'性別',type:'select',options:[{value:'female',label:'女性'},{value:'male',label:'男性'}]},
+      {label:'収縮期血圧',unit:'mmHg',ph:'132'},
+      {label:'糖代謝異常（糖尿病は除く）',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'LDL-C',unit:'mg/dL',ph:'145'},
+      {label:'HDL-C',unit:'mg/dL',ph:'52'},
+      {label:'現在喫煙',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'スコア適用外となる高リスク病態',type:'select',options:[{value:'none',label:'なし'},{value:'dm',label:'糖尿病あり'},{value:'ckd',label:'CKDあり'},{value:'pad',label:'PADあり'},{value:'ascvd',label:'冠動脈疾患/アテローム血栓性脳梗塞の既往あり'}]},
+    ],
+    validate:(v)=>{
+      const [age,,sbp,,ldl,hdl]=v;
+      if([age,sbp,ldl,hdl].some(x=>isNaN(x))) return '年齢・収縮期血圧・LDL-C・HDL-Cを入力してください。';
+      if(age<40||age>79) return '久山町スコアによるこのリスク分類は40〜79歳が対象です。';
+      if([sbp,ldl,hdl].some(x=>x<=0)) return '正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [age,sex,sbp,dysgly,ldl,hdl,smoke,override]=v;
+      let score=sex==='male'?7:0;
+      score += sbp<120?0:sbp<130?1:sbp<140?2:sbp<160?3:4;
+      if(dysgly==='yes') score+=1;
+      score += ldl<120?0:ldl<140?1:ldl<160?2:3;
+      score += hdl>=60?0:hdl>=40?1:2;
+      if(smoke==='yes') score+=2;
+      let risk,range,cls;
+      if(age<50){ risk=score<=12?'低リスク':'中リスク'; }
+      else if(age<60){ risk=score<=7?'低リスク':score<=18?'中リスク':'高リスク'; }
+      else if(age<70){ risk=score<=1?'低リスク':score<=12?'中リスク':'高リスク'; }
+      else { risk=score<=7?'中リスク':'高リスク'; }
+      range=risk==='低リスク'?'<2%':risk==='中リスク'?'2〜<10%':'≥10%';
+      cls=risk==='低リスク'?'ok':risk==='中リスク'?'brd':'hi';
+      let warning='';
+      if(override!=='none') warning='<br><strong>⚠️ 適用上の注意：</strong>糖尿病、CKD、PAD、二次予防などはスコアにかかわらず高リスクとして扱う病態があり、現行ガイドラインのリスク分類を優先してください。';
+      return {results:[{label:'久山町スコア',text:`${score}点`},{label:'10年ASCVDリスク',text:`${risk}（${range}）`,wide:true}],interpretation:{cls,html:`<strong>${risk}：10年発症リスク ${range}</strong><br>アウトカムは冠動脈疾患＋アテローム血栓性脳梗塞です。${warning}<br><span style="font-size:.78rem">このスコアは一次予防の脂質管理目標設定の補助であり、家族性高コレステロール血症など個別病態では別の管理が必要です。</span>`}};
+    }
+  },
+  {
+    id:'suita-score', title:'吹田スコア（10年冠動脈疾患リスク）',
+    desc:'吹田研究に基づくLDL版吹田スコアで、10年間の冠動脈疾患発症確率を参考推定します。JAS 2022では一次予防のリスク評価は久山町スコアへ更新されているため、吹田スコアは参考・旧来指標として表示します。',
+    inputs:[
+      {label:'年齢',unit:'歳',ph:'60'},
+      {label:'性別',type:'select',options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'現在喫煙',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'糖尿病',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'収縮期血圧',unit:'mmHg',ph:'135'},
+      {label:'拡張期血圧',unit:'mmHg',ph:'82'},
+      {label:'LDL-C',unit:'mg/dL',ph:'140'},
+      {label:'HDL-C',unit:'mg/dL',ph:'50'},
+      {label:'eGFR',unit:'mL/分/1.73m²',ph:'72'},
+    ],
+    validate:(v)=>{
+      const [age,,,,sbp,dbp,ldl,hdl,egfr]=v;
+      if([age,sbp,dbp,ldl,hdl,egfr].some(x=>isNaN(x))) return '年齢・血圧・LDL-C・HDL-C・eGFRを入力してください。';
+      if(age<35) return 'LDL版吹田スコアは35歳以上で使用してください。';
+      if([sbp,dbp,ldl,hdl,egfr].some(x=>x<=0)) return '正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [age,sex,smoke,dm,sbp,dbp,ldl,hdl,egfr]=v;
+      let score=age<45?30:age<55?38:age<65?45:age<70?51:53;
+      if(sex==='female') score-=7;
+      if(smoke==='yes') score+=5;
+      if(dm==='yes') score+=6;
+      let bp=0;
+      if(sbp<120 && dbp<80) bp=-7;
+      else if(sbp>=160 || dbp>=100) bp=6;
+      else if(sbp>=140 || dbp>=90) bp=4;
+      else bp=0;
+      score+=bp;
+      score += ldl<100?0:ldl<140?5:ldl<160?7:ldl<180?10:11;
+      score += hdl<40?0:hdl<60?-5:-6;
+      score += egfr>=60?0:egfr>=30?3:14;
+      let risk;
+      if(score<=35) risk='<1%'; else if(score<=40) risk='1%'; else if(score<=45) risk='2%'; else if(score<=50) risk='3%'; else if(score<=55) risk='5%'; else if(score<=60) risk='9%'; else if(score<=65) risk='14%'; else if(score<=70) risk='22%'; else risk='>28%';
+      const cls=score<=50?'ok':score<=60?'brd':'hi';
+      return {results:[{label:'吹田スコア',text:`${score}点`},{label:'10年冠動脈疾患リスク',text:risk,wide:true}],interpretation:{cls,html:`<strong>推定10年冠動脈疾患リスク：${risk}</strong><br>LDL版吹田スコアによる参考値です。現在の日本動脈硬化学会2022年版では久山町スコアが一次予防の主要な絶対リスク評価に採用されているため、現行の脂質管理目標設定では久山町スコアを優先してください。`}};
+    }
+  },
+  {
+    id:'egfr-jsn', title:'eGFR（日本人Cr式）',
+    desc:'日本腎臓学会の成人日本人用eGFRcr式で、血清クレアチニン・年齢・性別からeGFRを算出します。18歳以上、安定した腎機能での使用が前提です。',
+    inputs:[
+      {label:'性別',type:'select',options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'年齢',unit:'歳',ph:'65'},
+      {label:'血清Cr（酵素法）',unit:'mg/dL',ph:'0.85'},
+    ],
+    validate:(v)=>{
+      const [,age,cr]=v;
+      if(isNaN(age)||isNaN(cr)) return '年齢と血清Crを入力してください。';
+      if(age<18) return '日本人成人eGFR式は18歳以上が対象です。';
+      if(cr<=0) return '血清Crは正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [sex,age,cr]=v;
+      let egfr=194*Math.pow(cr,-1.094)*Math.pow(age,-0.287);
+      if(sex==='female') egfr*=0.739;
+      const g=egfr>=90?'G1':egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5';
+      const cls=egfr>=60?'ok':egfr>=30?'brd':'hi';
+      return {results:[{label:'eGFR',value:egfr,decimals:1,unit:'mL/分/1.73m²'},{label:'G区分',text:g}],interpretation:{cls,html:`<strong>eGFR ${egfr.toFixed(1)}（${g}）</strong><br>日本人成人の血清Cr式による推算値です。AKIなど腎機能が急速に変化している状況、妊娠、極端な筋肉量では誤差が大きくなります。薬剤投与量では体表面積補正なし腎機能やCockcroft–Gault式が求められる場合があります。`}};
+    }
+  },
+  {
+    id:'crcl-cg', title:'推算クレアチニンクリアランス（Cockcroft–Gault）',
+    desc:'Cockcroft–Gault式で推算CrCl（mL/min）を算出します。薬剤投与設計で用いられることがありますが、肥満・やせ・高齢・筋肉量低下では使用する体重やCrの解釈に注意が必要です。',
+    inputs:[
+      {label:'性別',type:'select',options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'年齢',unit:'歳',ph:'65'},
+      {label:'計算に用いる体重',unit:'kg',ph:'60'},
+      {label:'血清Cr',unit:'mg/dL',ph:'0.9'},
+    ],
+    validate:(v)=>{
+      const [,age,wt,cr]=v;
+      if([age,wt,cr].some(x=>isNaN(x))) return '年齢・体重・血清Crを入力してください。';
+      if(age<=0||age>=140||wt<=0||cr<=0) return '入力値を確認してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [sex,age,wt,cr]=v;
+      let ccr=((140-age)*wt)/(72*cr);
+      if(sex==='female') ccr*=0.85;
+      const cls=ccr>=60?'ok':ccr>=30?'brd':'hi';
+      return {results:[{label:'推算CrCl',value:ccr,decimals:1,unit:'mL/min'}],interpretation:{cls,html:`<strong>Cockcroft–Gault推算CrCl = ${ccr.toFixed(1)} mL/min</strong><br>体表面積補正なしの推算値です。肥満では実体重を用いると過大評価し得るため、薬剤ごとの添付文書や推奨に従い、標準体重・調整体重などの使用を検討してください。血清Crが定常状態でないAKIでは適しません。`}};
+    }
+  },
+  {
+    id:'feua', title:'尿中尿酸排泄率 (FEUA)',
+    desc:'血清・尿中のCrとUAから尿酸排泄率（FEUA）を算出します。国内検査資料で5.5〜11.1%が参考範囲として用いられますが、食事・尿酸値・腎機能・薬剤の影響を受けるため臨床背景と合わせて解釈します。',
+    inputs:[{label:'血清Cr',unit:'mg/dL',ph:'0.8'},{label:'血清UA',unit:'mg/dL',ph:'6.0'},{label:'尿中Cr',unit:'mg/dL',ph:'80'},{label:'尿中UA',unit:'mg/dL',ph:'40'}],
+    validate:(v)=> baseValidate(v),
+    compute:(v)=>{
+      const val=(v[3]*v[0])/(v[1]*v[2])*100;
+      const interp = (val>=5.5 && val<=11.1)
+        ? {cls:'ok', html:`<strong>✅ 参考範囲内</strong><br>FEUA = ${val.toFixed(2)}%（参考範囲5.5〜11.1%）。`}
+        : {cls:'brd',html:`<strong>⚠️ 参考範囲外</strong><br>FEUA = ${val.toFixed(2)}%（参考範囲5.5〜11.1%）。空腹時・同時採血採尿での再確認や、尿酸値・腎機能・尿酸関連薬を含めて解釈してください。`};
+      return {results:[{label:'FEUA',value:val,decimals:2,unit:'%'}], interpretation:interp};
+    }
+  },
+  {
+    id:'harris-benedict', title:'Harris–Benedict式（BEE / TEE）',
+    desc:'Harris–Benedict式で基礎エネルギー消費量（BEE）を算出し、活動係数とストレス係数を掛けてTEEを推定します。間接熱量測定が可能ならそちらを優先します。',
+    inputs:[
+      {label:'性別',type:'select',options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'年齢',unit:'歳',ph:'65'},
+      {label:'身長',unit:'cm',ph:'165'},
+      {label:'体重',unit:'kg',ph:'60'},
+      {label:'活動係数',type:'select',options:[{value:'1.0',label:'1.0 臥床中心'},{value:'1.2',label:'1.2 ベッド上〜車椅子'},{value:'1.3',label:'1.3 軽い離床・歩行'},{value:'1.4',label:'1.4 歩行あり'},{value:'1.5',label:'1.5 軽作業'},{value:'1.7',label:'1.7 中等度活動'},{value:'1.9',label:'1.9 高活動'}]},
+      {label:'ストレス係数',type:'select',options:[{value:'1.0',label:'1.0 侵襲なし'},{value:'1.1',label:'1.1 軽度侵襲'},{value:'1.2',label:'1.2 中等度侵襲'},{value:'1.3',label:'1.3 やや高度'},{value:'1.5',label:'1.5 高度侵襲'},{value:'2.0',label:'2.0 非常に高度（例：広範囲熱傷など）'}]},
+    ],
+    validate:(v)=>{
+      const [,age,h,w]=v;
+      if([age,h,w].some(x=>isNaN(x))) return '年齢・身長・体重を入力してください。';
+      if(age<=0||h<=0||w<=0) return '正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [sex,age,h,w,af,sf]=v;
+      const bee=sex==='male' ? 66.5+13.8*w+5.0*h-6.8*age : 655.1+9.6*w+1.8*h-4.7*age;
+      const tee=bee*Number(af)*Number(sf);
+      return {results:[{label:'BEE',value:bee,decimals:0,unit:'kcal/日'},{label:'TEE',value:tee,decimals:0,unit:'kcal/日'}],interpretation:{cls:'brd',html:`<strong>TEE ≈ ${tee.toFixed(0)} kcal/日</strong><br>TEE = BEE × 活動係数 ${af} × ストレス係数 ${sf}。Harris–Benedict式は推算式で、日本人高齢者や肥満・低体重、重症患者では誤差が大きくなり得ます。実際の体重変化、摂取量、間接熱量測定などで再評価してください。`}};
+    }
+  },
+  {
+    id:'tanaka-salt', title:'1日食塩摂取量（田中の式）',
+    desc:'随時尿Na・Crと年齢・体重・身長から田中法で24時間尿中Na排泄量を推定し、食塩摂取量を概算します。個人では誤差が大きいため、絶対値より同じ条件での経時変化を見る参考指標として使用してください。',
+    inputs:[
+      {label:'性別（食塩目標の表示用）', type:'select', options:[{value:'male',label:'男性'},{value:'female',label:'女性'}]},
+      {label:'高血圧', type:'select', options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'年齢',unit:'歳',ph:'55'},
+      {label:'体重',unit:'kg',ph:'60'},
+      {label:'身長',unit:'cm',ph:'165'},
+      {label:'随時尿Na',unit:'mEq/L',ph:'80'},
+      {label:'随時尿Cr',unit:'mg/dL',ph:'60'},
+    ],
+    validate:(v)=>{
+      const [, , age,weight,height,una,ucr]=v;
+      if([age,weight,height,una,ucr].some(x=>isNaN(x))) return '年齢・体重・身長・随時尿Na・尿Crを入力してください。';
+      if([age,weight,height,una,ucr].some(x=>x<=0)) return '正の値を入力してください。';
+      const prcr=-2.04*age+14.89*weight+16.14*height-2244.45;
+      if(prcr<=0) return '入力値から予測24時間尿Crが0以下となるため、田中式の適用範囲外です。入力値を確認してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [sex,htn,age,weight,height,una,ucr]=v;
+      const prcr=-2.04*age+14.89*weight+16.14*height-2244.45;
+      const xuna=(una/(ucr*10))*prcr;
+      const na24=21.98*Math.pow(xuna,0.392);
+      const salt=na24/17;
+
+      const target=htn==='yes'?6:(sex==='male'?7.5:6.5);
+      const targetText=htn==='yes'?'高血圧：6 g/日未満':(sex==='male'?'一般成人男性：7.5 g/日未満':'一般成人女性：6.5 g/日未満');
+      const met=salt<target;
+      const cls=met?'ok':'brd';
+      let html=`<strong>${met?'✅':'⚠️'} 推定結果</strong><br>推定食塩摂取量 = ${salt.toFixed(1)} g/日。${targetText}と比較すると、${met?'目標範囲内です':'目標を上回る推定です'}。`;
+      html+=`<br>推定24時間尿Cr = ${prcr.toFixed(0)} mg/日、推定24時間尿Na = ${na24.toFixed(1)} mEq/日。`;
+      if(age<20||age>59) html+='<br><strong>⚠️ 年齢：</strong>田中式の開発集団（主に20〜59歳）から外れるため、外挿として慎重に解釈してください。';
+      html+='<br><span style="font-size:.78rem">随時尿からの推定は個人レベルの誤差が大きく、24時間蓄尿の代替として厳密な摂取量を決める検査ではありません。同じ時間帯・条件での経時比較に向きます。</span>';
+      return {results:[{label:'推定1日食塩摂取量',value:salt,decimals:1,unit:'g/日'},{label:'24時間尿中Na排泄量(推定)',value:na24,decimals:1,unit:'mEq/日'}],interpretation:{cls,html}};
+    }
+  },
+  {
+    id:'steroid-conversion', title:'ステロイド力価換算',
+    desc:'各種糖質コルチコイド製剤の等価換算表（抗炎症作用の目安）に基づき、使用中のステロイドの用量から変更したい薬剤の等価用量を算出します。ミネラルコルチコイド作用や作用時間（半減期）の違いは考慮していないため、実際の切り替えは必ず医師の判断のもとで行ってください。',
+    inputs:[
+      {label:'使用中の薬剤', type:'select', options:[
+        {value:'cortisone',label:'コルチゾン'},
+        {value:'hydrocortisone',label:'ヒドロコルチゾン'},
+        {value:'prednisolone',label:'プレドニゾロン'},
+        {value:'prednisone',label:'プレドニゾン'},
+        {value:'methylprednisolone',label:'メチルプレドニゾロン'},
+        {value:'triamcinolone',label:'トリアムシノロン'},
+        {value:'dexamethasone',label:'デキサメタゾン'},
+        {value:'betamethasone',label:'ベタメタゾン'},
+      ]},
+      {label:'使用中の用量',unit:'mg',ph:'20'},
+      {label:'変更したい薬剤', type:'select', options:[
+        {value:'cortisone',label:'コルチゾン'},
+        {value:'hydrocortisone',label:'ヒドロコルチゾン'},
+        {value:'prednisolone',label:'プレドニゾロン'},
+        {value:'prednisone',label:'プレドニゾン'},
+        {value:'methylprednisolone',label:'メチルプレドニゾロン'},
+        {value:'triamcinolone',label:'トリアムシノロン'},
+        {value:'dexamethasone',label:'デキサメタゾン'},
+        {value:'betamethasone',label:'ベタメタゾン'},
+      ]},
+    ],
+    validate:(v)=>{
+      if(isNaN(v[1])) return '使用中の用量を入力してください。';
+      if(v[1]<=0) return '正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const POTENCY = {
+        cortisone:25, hydrocortisone:20, prednisolone:5, prednisone:5,
+        methylprednisolone:4, triamcinolone:4, dexamethasone:0.75, betamethasone:0.75
+      };
+      const NAMES = {
+        cortisone:'コルチゾン', hydrocortisone:'ヒドロコルチゾン', prednisolone:'プレドニゾロン',
+        prednisone:'プレドニゾン', methylprednisolone:'メチルプレドニゾロン', triamcinolone:'トリアムシノロン',
+        dexamethasone:'デキサメタゾン', betamethasone:'ベタメタゾン'
+      };
+      const [fromDrug, dose, toDrug] = v;
+      const targetDose = dose * (POTENCY[toDrug] / POTENCY[fromDrug]);
+
+      let html;
+      if(fromDrug===toDrug){
+        html = `<strong>ℹ️ 同一製剤</strong><br>変更前後で同じ薬剤が選択されています。用量は${dose.toFixed(2)} mgのままです。`;
+      } else {
+        html = `<strong>ℹ️ 換算結果</strong><br>${NAMES[fromDrug]} ${dose.toFixed(2)} mg は ${NAMES[toDrug]} 約${targetDose.toFixed(2)} mg に相当します（等価換算表に基づく抗炎症作用の目安）。<br>`
+          + `力価はミネラルコルチコイド作用・作用時間（短時間型〜長時間型）を反映していません。実際の切り替えでは患者の病態・副作用リスクを踏まえた医師の判断が必要です。`;
+      }
+
+      return {
+        results:[{label:`${NAMES[toDrug]} 換算用量`,value:targetDose,decimals:2,unit:'mg'}],
+        interpretation:{cls:'brd', html}
+      };
+    }
+  },
+  {
+    id:'absi', title:'ABSI (A Body Shape Index)',
+    desc:'身長・体重・腹囲から体格に対する腹囲の大きさを表すABSIを算出します。ABSIに普遍的な臨床診断カットオフはありません。日本人データではABSI約0.080以上が高CAVIと関連し、心血管イベント予測では男女別に約0.082前後のカットオフが報告されています。内臓脂肪量そのものを診断する指標ではありません。',
+    inputs:[{label:'身長',unit:'cm',ph:'165'},{label:'体重',unit:'kg',ph:'60'},{label:'腹囲',unit:'cm',ph:'85'}],
+    validate:(v)=> baseValidate(v),
+    compute:(v)=>{
+      const heightM=v[0]/100;
+      const waistM=v[2]/100;
+      const bmi=v[1]/(heightM*heightM);
+      const val=waistM/(Math.pow(bmi,2/3)*Math.sqrt(heightM));
+      const interp = val>=0.080
+        ? {cls:'brd', html:`<strong>参考：日本人研究の高値域</strong><br>ABSI = ${val.toFixed(4)}。日本人一般集団で高CAVIとの関連が報告された約0.080以上に該当します。<br>ただしABSIには確立した単一の診断基準はなく、年齢・性別・対象集団でカットオフが異なります。`}
+        : {cls:'ok', html:`<strong>参考</strong><br>ABSI = ${val.toFixed(4)}。日本人一般集団で高CAVIとの関連が報告された約0.080未満です。<br>ABSI単独で内臓脂肪蓄積や心血管リスクを確定することはできません。`};
+      return {results:[{label:'ABSI',value:val,decimals:4,unit:''},{label:'BMI',value:bmi,decimals:1,unit:'kg/m²'}], interpretation:interp};
+    }
+  },
+  {
+    id:'fib4', title:'FIB-4 index',
+    desc:'年齢・血小板数・AST・ALTから進行肝線維化のリスクを層別化します。血小板数は「万/μL」で入力してください。MASLD/NAFLDでは35〜64歳は1.3未満を低リスク、2.67超を高リスクの目安とし、65歳以上では年齢による偽陽性を減らすため低リスク側のカットオフを2.0に上げます。35歳未満では精度が低いため単独判定に不向きです。',
+    inputs:[{label:'年齢',unit:'歳',ph:'55'},{label:'血小板数',unit:'万/μL',ph:'20.0'},{label:'AST',unit:'U/L',ph:'40'},{label:'ALT',unit:'U/L',ph:'35'}],
+    validate:(v)=> baseValidate(v),
+    compute:(v)=>{
+      const age=v[0];
+      const plt=v[1]*10;
+      const val=(age*v[2])/(plt*Math.sqrt(v[3]));
+      let interp;
+      if(age<35){
+        interp={cls:'brd', html:`<strong>⚠️ 35歳未満：FIB-4の精度が低い年齢層</strong><br>FIB-4 = ${val.toFixed(2)}。この年齢ではFIB-4単独での除外・診断は不十分なため、肝障害が疑われる場合はVCTE等の他の非侵襲的検査を検討してください。`};
+      } else if(age>=65){
+        if(val<2.0) interp={cls:'ok', html:`<strong>✅ 低リスク</strong><br>FIB-4 = ${val.toFixed(2)}（65歳以上の参考カットオフ2.0未満）。進行線維化の可能性は低いと考えられます。`};
+        else if(val<=2.67) interp={cls:'brd',html:`<strong>⚠️ 中間域</strong><br>FIB-4 = ${val.toFixed(2)}（65歳以上：2.0〜2.67）。VCTE、ELF等の二次評価を検討してください。`};
+        else interp={cls:'hi', html:`<strong>🔴 高リスク</strong><br>FIB-4 = ${val.toFixed(2)}（2.67超）。進行線維化の可能性が高く、二次評価・専門医評価を検討してください。`};
+      } else {
+        if(val<1.3) interp={cls:'ok', html:`<strong>✅ 低リスク</strong><br>FIB-4 = ${val.toFixed(2)}（1.3未満）。進行線維化の可能性は低いと考えられます。`};
+        else if(val<=2.67) interp={cls:'brd',html:`<strong>⚠️ 中間域</strong><br>FIB-4 = ${val.toFixed(2)}（1.3〜2.67）。VCTE、ELF等の二次評価を検討してください。`};
+        else interp={cls:'hi', html:`<strong>🔴 高リスク</strong><br>FIB-4 = ${val.toFixed(2)}（2.67超）。進行線維化の可能性が高く、二次評価・専門医評価を検討してください。`};
+      }
+      return {results:[{label:'FIB-4',value:val,decimals:2,unit:''}], interpretation:interp};
+    }
+  },
+  {
+    id:'nafld-fibrosis', title:'NAFLD fibrosis score (NFS)',
+    desc:'年齢・BMI・糖代謝異常・AST/ALT比・血小板・AlbからNAFLD fibrosis scoreを算出し、advanced fibrosisの低・中間・高リスクを参考分類します。',
+    inputs:[
+      {label:'年齢',unit:'歳',ph:'58'},
+      {label:'BMI',unit:'kg/m²',ph:'29'},
+      {label:'IFGまたは糖尿病',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
+      {label:'AST',unit:'U/L',ph:'40'},
+      {label:'ALT',unit:'U/L',ph:'55'},
+      {label:'血小板',unit:'×10⁴/μL',ph:'18'},
+      {label:'Alb',unit:'g/dL',ph:'4.0'},
+    ],
+    validate:(v)=>{
+      const [age,bmi,,ast,alt,plt,alb]=v;
+      if([age,bmi,ast,alt,plt,alb].some(x=>isNaN(x))) return 'すべての項目を入力してください。';
+      if([age,bmi,ast,alt,plt,alb].some(x=>x<=0)) return '正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [age,bmi,ifg,ast,alt,plt,alb]=v;
+      const plt109=plt*10;
+      const nfs=-1.675+0.037*age+0.094*bmi+1.13*(ifg==='yes'?1:0)+0.99*(ast/alt)-0.013*plt109-0.66*alb;
+      let risk,cls;
+      if(nfs<-1.455){risk='advanced fibrosis低リスク';cls='ok';}
+      else if(nfs>=0.675){risk='advanced fibrosis高リスク';cls='hi';}
+      else {risk='中間域';cls='brd';}
+      let warn='';
+      if(age<35) warn+='<br><strong>⚠️ 35歳未満：</strong>NFSの精度は低下します。';
+      warn+='<br><span style="font-size:.78rem">肥満・2型糖尿病ではNFSの偽陽性/精度低下が問題となるため、現在はFIB-4を第一段階に用い、必要に応じVCTE/MRE/ELF等へ進む運用が一般的です。</span>';
+      return {results:[{label:'NFS',value:nfs,decimals:3,unit:''},{label:'判定',text:risk,wide:true}],interpretation:{cls,html:`<strong>${risk}</strong><br>NFS < -1.455：低リスク、-1.455〜0.674：中間域、≥0.675：高リスクの参考分類です。${warn}`}};
+    }
+  },
+  {
+    id:'tsat', title:'TSAT（トランスフェリン飽和度）',
+    desc:'血清鉄/TIBC×100で利用可能な鉄の割合を評価します。TSAT <20%は鉄欠乏または鉄利用制限を示唆する代表的な目安ですが、診断はフェリチン、Hb、炎症、CKDなどと組み合わせて行います。炎症やCKDではフェリチンが保たれていてもTSATが低下することがあります。',
+    inputs:[{label:'血清鉄',unit:'μg/dL',ph:'80'},{label:'TIBC',unit:'μg/dL',ph:'320'}],
+    validate:(v)=> baseValidate(v),
+    compute:(v)=>{
+      const val=(v[0]/v[1])*100;
+      const interp = val<20
+        ? {cls:'hi', html:`<strong>⚠️ 鉄欠乏／鉄利用制限を示唆</strong><br>TSAT = ${val.toFixed(1)}%（20%未満）。フェリチン、Hb、CRP/炎症、CKDの有無を併せて評価してください。`}
+        : {cls:'ok', html:`<strong>参考：20%以上</strong><br>TSAT = ${val.toFixed(1)}%。20%未満の目安には該当しません。ただし鉄欠乏の評価はTSAT単独では完結せず、フェリチンや臨床背景を併せて判断してください。`};
+      return {results:[{label:'TSAT',value:val,decimals:1,unit:'%'}], interpretation:interp};
+    }
+  },
+];
+
+// ============================================================
+// 測定感度未満・測定上限超の入力対応
+// 例: <0.2 = 実値は0.2未満 / 15< または >15 = 実値は15超
+// ============================================================
+let currentInputMeta = [];
+
+function parseLimitedNumber(raw){
+  let s = String(raw == null ? '' : raw).trim();
+  if(s==='') return {value:NaN, relation:null, raw:''};
+  s = s.replace(/，/g,',').replace(/,/g,'')
+       .replace(/＜/g,'<').replace(/＞/g,'>')
+       .replace(/≦|≤/g,'<=').replace(/≧|≥/g,'>=');
+  const num = '([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
+  let m;
+  m = s.match(new RegExp('^<\\s*=?\\s*'+num+'$'));
+  if(m) return {value:parseFloat(m[1]), relation:'lt', inclusive:s.includes('='), raw:raw, display:(s.includes('=')?'≤':'<')+m[1]};
+  m = s.match(new RegExp('^>\\s*=?\\s*'+num+'$'));
+  if(m) return {value:parseFloat(m[1]), relation:'gt', inclusive:s.includes('='), raw:raw, display:(s.includes('=')?'≥':'>')+m[1]};
+  m = s.match(new RegExp('^'+num+'\\s*<\\s*=?$'));
+  if(m) return {value:parseFloat(m[1]), relation:'gt', inclusive:s.includes('='), raw:raw, display:(s.includes('=')?'≥':'>')+m[1]};
+  m = s.match(new RegExp('^'+num+'\\s*>\\s*=?$'));
+  if(m) return {value:parseFloat(m[1]), relation:'lt', inclusive:s.includes('='), raw:raw, display:(s.includes('=')?'≤':'<')+m[1]};
+  if(new RegExp('^'+num+'$').test(s)) return {value:parseFloat(s), relation:null, raw:raw, display:s};
+  return {value:NaN, relation:'invalid', raw:raw, display:s};
+}
+function supportsLimitSelector(inp){
+  if(!inp || inp.type==='select') return false;
+  const u=String(inp.unit||'');
+  // 検査室で測定限界（感度未満／上限超）が付き得る主な検査単位。
+  // 身長・体重・年齢・投与量などの一般入力には表示しない。
+  return /^(?:%|U\/L|g\/dL|g\/gCr|mEq\/L|mEq\/gCr|mIU\/mL|mOsm\/kg|mg\/dL|mg\/gCr|mg\/mg|mmol\/L|ng\/dL|ng\/mL|ng\/mL\/h|pg\/mL|pmol\/L|μIU\/mL|μU\/mL|μg\/dL|万\/μL|PRA\/ARC|施設単位|選択単位)$/.test(u);
+}
+function readLimitedField(i){
+  const el=document.getElementById('f'+i);
+  const rel=document.getElementById('rel'+i);
+  const p=parseLimitedNumber(el ? el.value : '');
+  if(!rel || !p || isNaN(p.value) || p.relation==='invalid') return p;
+  // PCで <0.2 / 15< / >15 と直接入力した場合は、その記号も引き続き認識。
+  // 左側セレクタで ＜/＞ を選んだ場合はセレクタを優先する。
+  if(rel.value==='lt' || rel.value==='gt'){
+    const mark=rel.value==='lt'?'<':'>';
+    return {value:p.value,relation:rel.value,raw:p.raw,display:mark+String(p.value),viaSelector:true};
+  }
+  return p;
+}
+function getInputMeta(i){
+  return currentInputMeta && currentInputMeta[i] ? currentInputMeta[i] : {value:NaN,relation:null,raw:''};
+}
+function updateLimitHint(i){
+  const el=document.getElementById('f'+i), hint=document.getElementById('limit-hint-'+i);
+  if(!el||!hint) return;
+  const p=readLimitedField(i);
+  hint.className='limit-hint';
+  if(p.relation==='lt'){hint.className+=' detect-low';hint.textContent='測定感度未満として認識：'+p.display;}
+  else if(p.relation==='gt'){hint.className+=' detect-high';hint.textContent='測定上限超として認識：'+p.display;}
+  else if(p.relation==='invalid'){hint.textContent='数値を入力してください。PCでは <0.2 / 15< / >15 の直接入力もできます。';}
+  else hint.textContent='';
+}
+function limitedInputNotice(c,metas){
+  const items=[];
+  metas.forEach((m,i)=>{
+    if(!m||(m.relation!=='lt'&&m.relation!=='gt')) return;
+    const inp=c.inputs[i]; if(!inp||inp.type==='select') return;
+    const unit=inp.unit?' '+inp.unit:'';
+    const kind=m.relation==='lt'?'測定感度未満':'測定上限超';
+    items.push(inp.label+'：'+m.display.replace(/</g,'&lt;').replace(/>/g,'&gt;')+unit+'（'+kind+'）');
+  });
+  if(!items.length) return '';
+  return '<strong>🧪 測定限界値を含む入力</strong><br>'+items.join('<br>')
+    +'<br>測定限界値を含む項目は真の値が一点に定まりません。負荷試験では可能な範囲で判定し、確定できない場合は保留とします。他の計算は参考値です。'
+    ;
+}
+function appendLimitedNotice(out,c,metas){
+  const note=limitedInputNotice(c,metas); if(!note) return out;
+  if(out.interpretation) out.interpretation.html+='<br><br>'+note;
+  else out.interpretation={cls:'brd',html:note};
+  return out;
+}
+// 負荷試験：測定限界を区間として保持。開区間の端点も考慮する。
+function hpoint(x){return {lo:x,hi:x,ol:false,oh:false};}
+function hv(v,i){
+  if(!Number.isFinite(v[i]))return null;
+  const m=getInputMeta(i);
+  if(m.relation==='lt')return {lo:0,hi:v[i],ol:false,oh:!m.inclusive};
+  if(m.relation==='gt')return {lo:v[i],hi:Infinity,ol:!m.inclusive,oh:true};
+  return hpoint(v[i]);
+}
+function hraw(v,i){const m=getInputMeta(i);return (m.relation==='lt'?(m.inclusive?'≤':'&lt;'):m.relation==='gt'?(m.inclusive?'≥':'&gt;'):'')+String(v[i]);}
+function hge(a,b,inclusive=true){
+  if(!a||!b)return null;
+  if(inclusive){if(a.lo>=b.hi)return true;if(a.hi<b.lo||(a.hi===b.lo&&(a.oh||b.ol)))return false;}
+  else {if(a.lo>b.hi||(a.lo===b.hi&&(a.ol||b.oh)))return true;if(a.hi<=b.lo)return false;}
+  return null;
+}
+function hdiff(a,b){return {lo:a.lo-b.hi,hi:a.hi-b.lo,ol:a.ol||b.oh,oh:a.oh||b.ol};}
+function hformat(x){
+  if(!x)return '算出不能';
+  const f=n=>Number.isFinite(n)?String(Number(n.toPrecision(7))):(n<0?'−∞':'∞');
+  if(x.lo===x.hi)return f(x.lo);
+  if(x.hi===Infinity&&x.lo===-Infinity)return '範囲を限定できない';
+  if(x.hi===Infinity)return (x.ol?'&gt;':'≥')+f(x.lo);
+  if(x.lo===-Infinity||x.lo===0)return (x.oh?'&lt;':'≤')+f(x.hi);
+  return (x.ol?'(':'[')+f(x.lo)+' ～ '+f(x.hi)+(x.oh?')':']');
+}
+const HORMONE_TEST_IDS=new Set(['ogtt75','glucagon-cpr','siadh']);
+function hormoneLimitResult(c,v){
+  const has=currentInputMeta.some(m=>m&&(m.relation==='lt'||m.relation==='gt'));
+  if(!has||!HORMONE_TEST_IDS.has(c.id))return null;
+  let text='判定保留（測定限界値を含む）', detail='測定限界を一点の実測値として代入すると誤判定の可能性があるため、確定的な判定・計算は表示しません。実測値または施設での個別評価が必要です。',rows=[];
+  function result(j,t){text=j;detail=t;}
+  const ge=(a,n)=>hge(a,hpoint(n)), gt=(a,n)=>hge(a,hpoint(n),false);
+  const value=(i)=>hv(v,i);
+  if(c.id==='ogtt75'){
+    const f=value(1),one=value(2),two=value(3),a1=value(4);
+    if(v[0]==='general'){
+      const dmF=ge(f,126),dm2=ge(two,200),ifg=ge(f,110),igt=ge(two,140);
+      if(dmF===true||dm2===true)result('糖尿病型','日本糖尿病学会の血糖基準に該当。単回の結果のみでは糖尿病を確定できない場合があります。');
+      else if(ifg===false&&igt===false)result('正常型','空腹時110未満かつ2時間140未満。');
+      else if(dmF===false&&dm2===false&&(ifg===true||igt===true))result('境界型','糖尿病型にも正常型にも該当しません。');
+    }else{
+      const overtF=ge(f,126),overtA=a1?ge(a1,6.5):false, hits=[ge(f,92),ge(one,180),ge(two,153)];
+      if(overtF===true||overtA===true)result('妊娠中の明らかな糖尿病の基準に該当','空腹時血糖またはHbA1c基準に該当。産科の診療手順で総合評価。');
+      else if(hits.some(x=>x===true)&&overtF===false&&overtA===false)result('GDM血糖基準に該当','明らかな糖尿病の除外も必要です。2時間200以上の可能性がある場合は追加確認してください。');
+      else if(hits.every(x=>x===false)&&overtA===false)result('GDM血糖基準に非該当','入力した血糖範囲はすべて基準未満。');
+    }
+  }else if(c.id==='glucagon-cpr'){
+    const post=value(1),delta=hdiff(post,value(0));
+    rows.push({label:'負荷後CPR',text:hraw(v,1),unit:'ng/mL'},{label:'ΔCPRの範囲',text:hformat(delta),unit:'ng/mL'});
+    if(ge(post,1)===false&&ge(delta,.5)===false)result('分泌予備能が著明に低下（参考）','負荷後CPR 1未満かつΔCPR 0.5未満。腎機能・血糖等と総合。');
+    else if(ge(post,2)===false&&ge(delta,1)===false)result('分泌予備能低下（参考）','負荷後CPR 2未満かつΔCPR 1未満。治療適応を単独で決めない。');
+    else if(gt(post,4)===true&&gt(delta,2)===true)result('分泌予備能は比較的保たれる（参考）','負荷後CPR 4超かつΔCPR 2超。腎機能の影響に注意。');
+  }
+  return {results:[{label:'判定',text,wide:true},...rows],interpretation:{cls:'brd',html:'<strong>'+text+'</strong><br>'+detail}};
+}
+
+const CATEGORY_CONFIG = [
+  {
+    "id": "diabetes",
+    "label": "糖尿病・インスリン分泌",
+    "items": [
+      [
+        "homa-beta",
+        "HOMA-β / HOMA-IR（簡易法）"
+      ],
+      [
+        "homa2",
+        "HOMA2（Oxford DTU検証データに基づく近似）"
+      ],
+      [
+        "cpi",
+        "Cペプチドインデックス (CPI) ＋ SUIT index"
+      ],
+      [
+        "ogtt75",
+        "75gOGTT判定（一般成人／妊娠糖尿病）"
+      ],
+      [
+        "glucagon-cpr",
+        "グルカゴン負荷試験（Cペプチド・インスリン分泌予備能）"
+      ],
+      [
+        "insulinogenic",
+        "インスリン分泌指数 (Insulinogenic Index)"
+      ],
+      [
+        "ga-hba1c",
+        "GAのHbA1c換算"
+      ]
+    ]
+  },
+  {
+    "id": "endocrine",
+    "label": "内分泌・副腎",
+    "items": [
+      [
+        "siadh",
+        "SIADH診断基準（2023年版）"
+      ],
+      [
+        "adrenal-stress-cover",
+        "副腎皮質機能低下：身体的ストレス時のステロイドカバー"
+      ],
+      [
+        "steroid-conversion",
+        "ステロイド力価換算"
+      ]
+    ]
+  },
+  {
+    "id": "lipid",
+    "label": "脂質・動脈硬化リスク",
+    "items": [
+      [
+        "ldl-risk",
+        "LDLコレステロールのリスク分類・管理目標"
+      ],
+      [
+        "hisayama-score",
+        "久山町スコア（10年ASCVDリスク）"
+      ],
+      [
+        "suita-score",
+        "吹田スコア（10年冠動脈疾患リスク）"
+      ]
+    ]
+  },
+  {
+    "id": "renal",
+    "label": "腎機能・尿検査",
+    "items": [
+      [
+        "egfr-jsn",
+        "eGFR（日本人Cr式）"
+      ],
+      [
+        "crcl-cg",
+        "推算クレアチニンクリアランス（Cockcroft–Gault）"
+      ],
+      [
+        "feua",
+        "尿中尿酸排泄率 (FEUA)"
+      ]
+    ]
+  },
+  {
+    "id": "nutrition",
+    "label": "栄養・体組成",
+    "items": [
+      [
+        "harris-benedict",
+        "Harris–Benedict式（BEE / TEE）"
+      ],
+      [
+        "tanaka-salt",
+        "1日食塩摂取量（田中の式）"
+      ],
+      [
+        "absi",
+        "ABSI (A Body Shape Index)"
+      ]
+    ]
+  },
+  {
+    "id": "liveriron",
+    "label": "肝線維化・鉄代謝",
+    "items": [
+      [
+        "fib4",
+        "FIB-4 index"
+      ],
+      [
+        "nafld-fibrosis",
+        "NAFLD fibrosis score (NFS)"
+      ],
+      [
+        "tsat",
+        "TSAT（トランスフェリン飽和度）"
+      ]
+    ]
+  }
+];
+
+function getCategoryByCalc(id){
+  return CATEGORY_CONFIG.find(cat=>cat.items.some(item=>item[0]===id));
+}
+function renderCategoryItems(cat){
+  const wrap=document.getElementById('category-items');
+  if(!wrap||!cat) return;
+  wrap.innerHTML=cat.items.map(item=>`<button type="button" class="category-item-btn${item[0]===currentCalc?' on':''}" data-calc-id="${item[0]}" onclick="selectCalc('${item[0]}')">${item[1]}</button>`).join('');
+}
+function selectCategory(categoryId){
+  const cat=CATEGORY_CONFIG.find(x=>x.id===categoryId) || CATEGORY_CONFIG[0];
+  const calcSel=document.getElementById('calc-select');
+  calcSel.innerHTML=cat.items.map(item=>`<option value="${item[0]}">${item[1]}</option>`).join('');
+  const target=cat.items[0][0];
+  calcSel.value=target;
+  currentCalc=target;
+  renderCategoryItems(cat);
+  renderForm(target);
+}
+function selectCalc(id){
+  const cat=getCategoryByCalc(id);
+  if(cat){
+    const categorySel=document.getElementById('category-select');
+    if(categorySel && categorySel.value!==cat.id){
+      categorySel.value=cat.id;
+      const calcSel=document.getElementById('calc-select');
+      calcSel.innerHTML=cat.items.map(item=>`<option value="${item[0]}">${item[1]}</option>`).join('');
+    }
+    const calcSel=document.getElementById('calc-select');
+    if(calcSel) calcSel.value=id;
+    currentCalc=id;
+    renderCategoryItems(cat);
+  }
+  renderForm(id);
+}
+function initCategorySelector(initialCalc){
+  const categorySel=document.getElementById('category-select');
+  if(!categorySel) return;
+  categorySel.innerHTML=CATEGORY_CONFIG.map(cat=>`<option value="${cat.id}">${cat.label}</option>`).join('');
+  const cat=getCategoryByCalc(initialCalc) || CATEGORY_CONFIG[0];
+  categorySel.value=cat.id;
+  const calcSel=document.getElementById('calc-select');
+  calcSel.innerHTML=cat.items.map(item=>`<option value="${item[0]}">${item[1]}</option>`).join('');
+  calcSel.value=initialCalc;
+  currentCalc=initialCalc;
+  renderCategoryItems(cat);
+}
+
+function renderForm(id){
+  currentCalc = id;
+  document.getElementById('res-card').classList.add('hidden');
+  document.getElementById('err-msg').style.display='none';
+  const area = document.getElementById('input-area');
+
+  if(id==='homa2'){
+    document.getElementById('calc-desc').textContent = 'Oxford大学 DTU HOMA2 v2.2.4 検証データに基づく双三次補間計算です。インスリン抵抗性・β細胞機能を評価します。';
+    area.innerHTML = HOMA2_FORM_HTML;
+    initHoma2Form();
+    return;
+  }
+
+  const c = CALCS.find(x=>x.id===id);
+  document.getElementById('calc-desc').textContent = c.desc;
+  let html = '<div class="fields">';
+  let hasLimitField = false;
+  c.inputs.forEach((inp,i)=>{
+    const req = inp.optional ? '' : ' <span class="req">*</span>';
+    if(inp.type==='select'){
+      const opts = inp.options.map(o=>`<option value="${o.value}">${o.label}</option>`).join('');
+      html += `<div class="field"><label>${inp.label}${req}</label>`
+            + `<select id="f${i}" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid var(--border);border-radius:8px;color:var(--text);background:#fff;font-family:inherit;">${opts}</select></div>`;
+    } else {
+      const lim = supportsLimitSelector(inp);
+      if(lim) hasLimitField = true;
+      html += `<div class="field"><label>${inp.label}${req}</label>`
+            + `<div class="inp-w${lim?' has-limit':''}">`
+            + (lim ? `<select class="limit-rel" id="rel${i}" aria-label="${inp.label}の測定限界" onchange="updateLimitHint(${i})"><option value="eq">＝</option><option value="lt">＜</option><option value="gt">＞</option></select>` : '')
+            + `<input type="text" class="lab-number" id="f${i}" inputmode="decimal" autocomplete="off" placeholder="例: ${inp.ph}" oninput="updateLimitHint(${i})">`
+            + `<span class="unit-lbl">${inp.unit||''}</span></div><div class="limit-hint" id="limit-hint-${i}"></div></div>`;
+    }
+  });
+  html += '</div>';
+  if(hasLimitField){
+    html += '<div class="limit-guide"><strong>測定限界値：</strong>スマートフォンでは数値欄の左にある <strong>＝／＜／＞</strong> を選んでから数字を入力してください。例：<strong>＜ + 0.2</strong> →「0.2未満（測定感度未満）」、<strong>＞ + 15</strong> →「15超（測定上限超）」。PCでは従来どおり <strong>&lt;0.2</strong>、<strong>15&lt;</strong>、<strong>&gt;15</strong> の直接入力も認識します。</div>';
+  }
+  area.innerHTML = html;
+}
+
+function showErr(msg){
+  const e = document.getElementById('err-msg');
+  e.textContent = '⚠ ' + msg;
+  e.style.display = 'block';
+}
+
+function renderResult(out){
+  document.getElementById('err-msg').style.display='none';
+  document.getElementById('bar-sec-wrap').innerHTML = '';
+  const grid = document.getElementById('res-grid');
+
+  const renderBox = (r)=>
+    `<div class="res-box${r.wide?' wide':''}"><div class="res-lbl">${r.label}</div>`
+    +`<div class="res-val" style="font-size:${r.text!==undefined?'1.12rem':'1.55rem'}">${r.text!==undefined ? r.text : r.value.toFixed(r.decimals)}</div>`
+    +`<div class="res-unit">${r.unit||''}</div></div>`;
+
+  if(out.sections){
+    grid.style.display='block';
+    grid.style.gridTemplateColumns='';
+    grid.innerHTML = out.sections.map(sec=>{
+      const cols = sec.results.length>=5 ? 3 : Math.min(sec.results.length,3);
+      return `<div class="res-section"><div class="res-section-hd">${sec.title}</div>`
+        + `<div class="res-section-grid" style="grid-template-columns:repeat(${cols},1fr)">${sec.results.map(renderBox).join('')}</div></div>`;
+    }).join('');
+  } else {
+    grid.style.display='grid';
+    grid.style.gridTemplateColumns = out.results.length>=5 ? 'repeat(3,1fr)' : `repeat(${out.results.length},1fr)`;
+    grid.innerHTML = out.results.map(renderBox).join('');
+  }
+
+  const box = document.getElementById('interp-box');
+  if(out.interpretation){
+    box.className = 'interp ' + out.interpretation.cls;
+    box.innerHTML = out.interpretation.html;
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+  document.getElementById('res-card').classList.remove('hidden');
+  document.getElementById('res-card').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function runCalc(){
+  if(currentCalc==='homa2'){ calculateHoma2(); return; }
+  const c = CALCS.find(x=>x.id===currentCalc);
+  currentInputMeta = [];
+  const v = c.inputs.map((inp,i)=>{
+    if(inp.type==='select'){ currentInputMeta[i]=null; return document.getElementById('f'+i).value; }
+    const p=readLimitedField(i);
+    currentInputMeta[i]=p; return p.value;
+  });
+  const invalid=currentInputMeta.findIndex(m=>m&&(m.relation==='invalid'||(m.raw!==''&&!Number.isFinite(m.value))));
+  const invalidLimit=HORMONE_TEST_IDS.has(c.id)?currentInputMeta.findIndex(m=>m&&m.relation==='lt'&&m.value<=0):-1;
+  const errMsg=invalid>=0?c.inputs[invalid].label+'：正しい数値を入力してください。':invalidLimit>=0?c.inputs[invalidLimit].label+'：測定下限は正の数値で入力してください。':c.validate(v);
+  if(errMsg){ document.getElementById('res-card').classList.add('hidden'); showErr(errMsg); return; }
+  const out=hormoneLimitResult(c,v)||c.compute(v);
+  const refs={'siadh':['指定難病72：SIADH','https://www.nanbyou.or.jp/entry/3989']};
+  if(refs[c.id]&&out.interpretation){const [label,url]=refs[c.id];out.interpretation.html+='<br><span style="font-size:.78rem">出典：<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a></span>';}
+  renderResult(appendLimitedNotice(out,c,currentInputMeta));
+}
+
+function resetAll(){
+  renderForm(currentCalc);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') runCalc(); });
+
+// ============================================================
+// HOMA2（Oxford DTU公式検証データ埋め込み）
+// ============================================================
+const GRIDS = {"insulin":{"gs":[3.0,4.1,5.2,6.3,7.4,8.5,9.6,10.7,11.8,12.9,14.0,15.1,16.2,17.3,18.4,19.5,20.6,21.7,22.8,23.9,25.0],"ps":[20.0,39.0,58.0,77.0,96.0,115.0,134.0,153.0,172.0,191.0,210.0,229.0,248.0,267.0,286.0,305.0,324.0,343.0,362.0,381.0,400.0],"B":[[139.8,216.7,281.3,338.8,391.5,440.6,486.9,530.8,572.9,613.2,652.0,689.6,725.9,761.2,795.5,828.9,861.5,893.3,924.4,954.9,984.6],[73.7,114.8,149.6,180.7,209.4,236.2,261.6,285.8,309.0,331.4,353.0,373.9,394.2,414.0,433.3,452.1,470.5,488.5,506.2,523.4,540.4],[45.4,71.1,93.0,112.7,131.0,148.2,164.5,180.2,195.2,209.8,223.9,237.6,251.0,264.0,276.7,289.2,301.5,313.4,325.2,336.8,348.2],[30.8,48.4,63.6,77.4,90.3,102.5,114.1,125.2,136.0,146.5,156.7,166.6,176.3,185.9,195.2,204.3,213.3,222.1,230.8,239.4,247.9],[22.2,35.2,46.5,56.8,66.5,75.7,84.5,93.1,101.4,109.4,117.3,125.0,132.6,140.0,147.3,154.5,161.6,168.6,175.5,182.3,189.0],[16.8,26.9,35.7,43.8,51.4,58.7,65.8,72.6,79.3,85.9,92.3,98.6,104.7,110.8,116.8,122.8,128.6,134.4,140.2,145.8,151.5],[13.2,21.2,28.3,35.0,41.2,47.3,53.1,58.8,64.4,69.9,75.3,80.7,85.9,91.1,96.2,101.3,106.4,111.4,116.3,121.2,126.1],[10.7,17.3,23.2,28.7,34.0,39.2,44.2,49.1,53.9,58.7,63.4,68.0,72.6,77.1,81.7,86.1,90.6,95.0,99.4,103.8,108.1],[8.8,14.4,19.4,24.2,28.8,33.2,37.6,41.9,46.2,50.4,54.6,58.7,62.8,66.9,71.0,75.0,79.0,83.0,87.0,91.0,95.0],[7.4,12.2,16.6,20.7,24.8,28.8,32.7,36.5,40.3,44.1,47.9,51.7,55.4,59.2,62.9,66.6,70.3,74.0,77.7,81.3,85.0],[6.3,10.5,14.4,18.1,21.7,25.3,28.8,32.3,35.8,39.3,42.8,46.2,49.7,53.1,56.6,60.1,63.5,67.0,70.4,73.8,77.3],[5.5,9.2,12.6,16.0,19.3,22.5,25.8,29.0,32.2,35.5,38.7,41.9,45.2,48.4,51.6,54.9,58.1,61.4,64.7,67.9,71.2],[4.8,8.1,11.3,14.3,17.3,20.3,23.3,26.3,29.4,32.4,35.4,38.5,41.5,44.6,47.6,50.7,53.8,56.9,60.0,63.1,66.2],[4.3,7.3,10.1,12.9,15.7,18.5,21.3,24.2,27.0,29.9,32.7,35.6,38.5,41.4,44.4,47.3,50.3,53.2,56.2,59.2,62.2],[3.8,6.5,9.2,11.8,14.4,17.0,19.7,22.4,25.0,27.8,30.5,33.3,36.0,38.8,41.6,44.5,47.3,50.2,53.0,55.9,58.8],[3.4,5.9,8.4,10.8,13.3,15.8,18.3,20.8,23.4,26.0,28.6,31.3,33.9,36.6,39.4,42.1,44.8,47.6,50.4,53.2,56.0],[3.1,5.4,7.7,10.0,12.4,14.7,17.1,19.6,22.0,24.5,27.0,29.6,32.2,34.8,37.4,40.0,42.7,45.4,48.1,50.8,53.5],[2.8,5.0,7.2,9.3,11.6,13.8,16.1,18.4,20.8,23.2,25.7,28.1,30.6,33.2,35.7,38.3,40.9,43.5,46.1,48.8,51.4],[2.6,4.6,6.7,8.7,10.9,13.0,15.2,17.5,19.8,22.1,24.5,26.9,29.3,31.8,34.2,36.7,39.3,41.8,44.4,47.0,49.6],[2.4,4.3,6.3,8.2,10.3,12.3,14.5,16.7,18.9,21.1,23.4,25.8,28.1,30.5,32.9,35.4,37.8,40.3,42.8,45.4,47.9],[2.2,4.0,5.9,7.8,9.7,11.7,13.8,15.9,18.1,20.3,22.5,24.8,27.1,29.4,31.8,34.2,36.6,39.0,41.5,44.0,46.4]],"S":[[308.9,159.3,107.6,81.5,65.7,55.1,47.5,41.9,37.4,33.9,30.9,28.5,26.5,24.7,23.2,21.8,20.6,19.6,18.6,17.8,17.0],[279.8,144.2,97.5,73.8,59.5,49.9,43.1,37.9,33.9,30.7,28.0,25.8,24.0,22.4,21.0,19.8,18.7,17.8,16.9,16.1,15.4],[262.2,135.2,91.4,69.2,55.8,46.8,40.4,35.5,31.8,28.7,26.3,24.2,22.5,21.0,19.7,18.5,17.5,16.6,15.8,15.1,14.5],[250.4,129.1,87.3,66.1,53.3,44.7,38.6,33.9,30.3,27.5,25.1,23.1,21.5,20.0,18.8,17.7,16.7,15.9,15.1,14.4,13.8],[241.8,124.6,84.2,63.8,51.4,43.2,37.2,32.8,29.3,26.5,24.2,22.3,20.7,19.3,18.1,17.1,16.2,15.3,14.6,13.9,13.3],[234.9,121.1,81.9,62.0,50.0,41.9,36.2,31.8,28.5,25.8,23.5,21.7,20.1,18.8,17.6,16.6,15.7,14.9,14.2,13.5,13.0],[229.1,118.1,79.8,60.5,48.7,40.9,35.3,31.0,27.8,25.1,23.0,21.2,19.6,18.3,17.2,16.2,15.3,14.5,13.8,13.2,12.6],[223.9,115.4,78.0,59.1,47.6,39.9,34.5,30.3,27.1,24.5,22.4,20.7,19.2,17.9,16.8,15.8,15.0,14.2,13.5,12.9,12.3],[218.3,112.5,76.0,57.6,46.4,38.9,33.6,29.6,26.4,23.9,21.9,20.1,18.7,17.4,16.4,15.4,14.6,13.8,13.2,12.6,12.0],[210.9,108.7,73.5,55.6,44.9,37.6,32.5,28.6,25.5,23.1,21.1,19.5,18.1,16.9,15.8,14.9,14.1,13.4,12.7,12.2,11.6],[200.7,103.5,69.9,52.9,42.7,35.8,30.9,27.2,24.3,22.0,20.1,18.5,17.2,16.0,15.0,14.2,13.4,12.7,12.1,11.6,11.1],[187.3,96.6,65.3,49.4,39.8,33.4,28.8,25.4,22.7,20.5,18.8,17.3,16.0,15.0,14.0,13.2,12.5,11.9,11.3,10.8,10.3],[171.4,88.4,59.7,45.2,36.5,30.6,26.4,23.2,20.8,18.8,17.2,15.8,14.7,13.7,12.9,12.1,11.5,10.9,10.4,9.9,9.5],[154.0,79.4,53.7,40.6,32.7,27.5,23.7,20.9,18.7,16.9,15.4,14.2,13.2,12.3,11.6,10.9,10.3,9.8,9.3,8.9,8.5],[135.6,69.9,47.3,35.8,28.9,24.2,20.9,18.4,16.4,14.9,13.6,12.5,11.6,10.9,10.2,9.6,9.1,8.6,8.2,7.8,7.5],[116.6,60.1,40.6,30.8,24.8,20.8,18.0,15.8,14.1,12.8,11.7,10.8,10.0,9.3,8.8,8.3,7.8,7.4,7.1,6.7,6.4],[96.8,49.9,33.8,25.6,20.6,17.3,14.9,13.1,11.7,10.6,9.7,9.0,8.3,7.8,7.3,6.9,6.5,6.2,5.9,5.6,5.4],[76.2,39.3,26.6,20.1,16.2,13.6,11.8,10.3,9.3,8.4,7.7,7.1,6.6,6.1,5.7,5.4,5.1,4.9,4.6,4.4,4.2],[54.5,28.1,19.0,14.4,11.6,9.7,8.4,7.4,6.6,6.0,5.5,5.0,4.7,4.4,4.1,3.9,3.7,3.5,3.3,3.2,3.0],[31.0,16.0,10.8,8.2,6.6,5.6,4.8,4.2,3.8,3.4,3.1,2.9,2.7,2.5,2.3,2.2,2.1,2.0,1.9,1.8,1.7],[5.0,2.6,1.8,1.3,1.1,0.9,0.8,0.7,0.6,0.6,0.5,0.5,0.4,0.4,0.4,0.4,0.3,0.3,0.3,0.3,0.3]],"IR":[[0.3237293622531564,0.6277463904582549,0.929368029739777,1.2269938650306749,1.5220700152207,1.8148820326678765,2.1052631578947367,2.3866348448687353,2.6737967914438503,2.9498525073746316,3.236245954692557,3.508771929824561,3.7735849056603774,4.048582995951417,4.310344827586207,4.587155963302752,4.854368932038835,5.1020408163265305,5.376344086021505,5.617977528089887,5.882352941176471],[0.35739814152966404,0.6934812760055479,1.0256410256410255,1.3550135501355014,1.680672268907563,2.0040080160320644,2.320185614849188,2.638522427440633,2.9498525073746316,3.257328990228013,3.5714285714285716,3.875968992248062,4.166666666666667,4.464285714285714,4.761904761904762,5.05050505050505,5.347593582887701,5.617977528089887,5.91715976331361,6.211180124223602,6.4935064935064934],[0.38138825324180015,0.7396449704142013,1.0940919037199124,1.445086705202312,1.7921146953405018,2.1367521367521367,2.4752475247524752,2.816901408450704,3.144654088050314,3.4843205574912894,3.802281368821293,4.132231404958678,4.444444444444445,4.761904761904762,5.0761421319796955,5.405405405405405,5.714285714285714,6.024096385542168,6.329113924050633,6.622516556291391,6.896551724137931],[0.3993610223642172,0.774593338497289,1.145475372279496,1.5128593040847202,1.876172607879925,2.237136465324385,2.5906735751295336,2.9498525073746316,3.3003300330033003,3.6363636363636362,3.98406374501992,4.329004329004329,4.651162790697675,5.0,5.319148936170213,5.649717514124294,5.9880239520958085,6.289308176100628,6.622516556291391,6.944444444444445,7.246376811594202],[0.4135649296939619,0.8025682182985554,1.187648456057007,1.567398119122257,1.9455252918287937,2.314814814814815,2.6881720430107525,3.048780487804878,3.41296928327645,3.7735849056603774,4.132231404958678,4.484304932735426,4.830917874396135,5.181347150259067,5.524861878453038,5.847953216374268,6.172839506172839,6.5359477124183005,6.8493150684931505,7.194244604316546,7.518796992481203],[0.4257130693912303,0.8257638315441784,1.2210012210012209,1.6129032258064515,2.0,2.3866348448687353,2.762430939226519,3.144654088050314,3.508771929824561,3.875968992248062,4.25531914893617,4.6082949308755765,4.975124378109452,5.319148936170213,5.681818181818182,6.024096385542168,6.369426751592357,6.7114093959731544,7.042253521126761,7.407407407407407,7.6923076923076925],[0.4364906154517678,0.8467400508044031,1.2531328320802007,1.6528925619834711,2.0533880903490758,2.444987775061125,2.8328611898017,3.225806451612903,3.597122302158273,3.98406374501992,4.3478260869565215,4.716981132075472,5.1020408163265305,5.46448087431694,5.813953488372094,6.172839506172839,6.5359477124183005,6.896551724137931,7.246376811594202,7.575757575757576,7.936507936507937],[0.4466279589102278,0.8665511265164644,1.2820512820512822,1.6920473773265652,2.100840336134454,2.5062656641604013,2.898550724637681,3.3003300330033003,3.6900369003690034,4.081632653061225,4.464285714285714,4.830917874396135,5.208333333333334,5.5865921787709505,5.9523809523809526,6.329113924050633,6.666666666666667,7.042253521126761,7.407407407407407,7.751937984496124,8.130081300813007],[0.4580852038479157,0.8888888888888888,1.3157894736842106,1.7361111111111112,2.1551724137931036,2.570694087403599,2.9761904761904763,3.378378378378378,3.787878787878788,4.184100418410042,4.566210045662101,4.975124378109452,5.347593582887701,5.74712643678161,6.097560975609756,6.4935064935064934,6.8493150684931505,7.246376811594202,7.575757575757576,7.936507936507937,8.333333333333334],[0.474158368895211,0.9199632014719411,1.3605442176870748,1.7985611510791366,2.2271714922048997,2.6595744680851063,3.076923076923077,3.4965034965034962,3.9215686274509802,4.329004329004329,4.739336492890995,5.128205128205129,5.524861878453038,5.91715976331361,6.329113924050633,6.7114093959731544,7.092198581560284,7.462686567164179,7.874015748031496,8.196721311475411,8.620689655172415],[0.4982561036372696,0.966183574879227,1.4306151645207439,1.890359168241966,2.34192037470726,2.7932960893854752,3.236245954692557,3.6764705882352944,4.11522633744856,4.545454545454546,4.975124378109452,5.405405405405405,5.813953488372094,6.25,6.666666666666667,7.042253521126761,7.462686567164179,7.874015748031496,8.264462809917356,8.620689655172415,9.00900900900901],[0.5339028296849972,1.0351966873706004,1.5313935681470139,2.0242914979757085,2.512562814070352,2.9940119760479043,3.4722222222222223,3.937007874015748,4.405286343612335,4.878048780487805,5.319148936170213,5.780346820809248,6.25,6.666666666666667,7.142857142857143,7.575757575757576,8.0,8.403361344537815,8.849557522123893,9.25925925925926,9.70873786407767],[0.5834305717619603,1.1312217194570136,1.675041876046901,2.2123893805309733,2.73972602739726,3.2679738562091503,3.787878787878788,4.310344827586207,4.8076923076923075,5.319148936170213,5.813953488372094,6.329113924050633,6.802721088435375,7.299270072992701,7.751937984496124,8.264462809917356,8.695652173913043,9.174311926605505,9.615384615384615,10.1010101010101,10.526315789473685],[0.6493506493506493,1.2594458438287153,1.8621973929236497,2.4630541871921183,3.0581039755351678,3.6363636363636362,4.219409282700422,4.784688995215311,5.347593582887701,5.91715976331361,6.4935064935064934,7.042253521126761,7.575757575757576,8.130081300813007,8.620689655172415,9.174311926605505,9.70873786407767,10.204081632653061,10.75268817204301,11.235955056179774,11.764705882352942],[0.7374631268436579,1.4306151645207439,2.1141649048625792,2.7932960893854752,3.4602076124567476,4.132231404958678,4.784688995215311,5.434782608695652,6.097560975609756,6.7114093959731544,7.352941176470589,8.0,8.620689655172415,9.174311926605505,9.803921568627452,10.416666666666668,10.989010989010989,11.627906976744187,12.195121951219512,12.820512820512821,13.333333333333334],[0.8576329331046313,1.6638935108153077,2.4630541871921183,3.2467532467532467,4.032258064516129,4.8076923076923075,5.555555555555555,6.329113924050633,7.092198581560284,7.8125,8.547008547008547,9.25925925925926,10.0,10.75268817204301,11.363636363636363,12.048192771084336,12.820512820512821,13.513513513513512,14.084507042253522,14.925373134328359,15.625],[1.0330578512396695,2.0040080160320644,2.958579881656805,3.90625,4.854368932038835,5.780346820809248,6.7114093959731544,7.633587786259542,8.547008547008547,9.433962264150944,10.309278350515465,11.11111111111111,12.048192771084336,12.820512820512821,13.698630136986301,14.492753623188404,15.384615384615385,16.129032258064516,16.94915254237288,17.857142857142858,18.51851851851852],[1.3123359580052494,2.544529262086514,3.7593984962406015,4.975124378109452,6.172839506172839,7.352941176470589,8.47457627118644,9.70873786407767,10.75268817204301,11.904761904761905,12.987012987012987,14.084507042253522,15.151515151515152,16.393442622950822,17.543859649122805,18.51851851851852,19.607843137254903,20.408163265306122,21.73913043478261,22.727272727272727,23.80952380952381],[1.834862385321101,3.558718861209964,5.2631578947368425,6.944444444444445,8.620689655172415,10.309278350515465,11.904761904761905,13.513513513513512,15.151515151515152,16.666666666666668,18.181818181818183,20.0,21.27659574468085,22.727272727272727,24.390243902439025,25.641025641025642,27.027027027027025,28.571428571428573,30.303030303030305,31.25,33.333333333333336],[3.225806451612903,6.25,9.25925925925926,12.195121951219512,15.151515151515152,17.857142857142858,20.833333333333336,23.80952380952381,26.315789473684212,29.411764705882355,32.25806451612903,34.48275862068966,37.03703703703704,40.0,43.47826086956522,45.45454545454545,47.61904761904762,50.0,52.631578947368425,55.55555555555556,58.82352941176471],[20.0,38.46153846153846,55.55555555555556,76.92307692307692,90.9090909090909,111.11111111111111,125.0,142.85714285714286,166.66666666666669,166.66666666666669,200.0,200.0,250.0,250.0,250.0,250.0,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337]]},"specific":{"gs":[3.0,4.1,5.2,6.3,7.4,8.5,9.6,10.7,11.8,12.9,14.0,15.1,16.2,17.3,18.4,19.5,20.6,21.7,22.8,23.9,25.0],"ps":[20.0,34.0,48.0,62.0,76.0,90.0,104.0,118.0,132.0,146.0,160.0,174.0,188.0,202.0,216.0,230.0,244.0,258.0,272.0,286.0,300.0],"B":[[150.3,212.9,266.9,315.6,360.6,402.7,442.6,480.5,516.8,551.7,585.4,618.0,649.6,680.3,710.2,739.3,767.7,795.5,822.6,849.2,875.2],[80.2,114.0,143.3,170.0,194.6,217.8,239.8,260.8,281.0,300.5,319.3,337.5,355.3,372.5,389.4,405.8,421.9,437.6,453.1,468.2,483.0],[49.9,71.3,90.0,107.0,122.9,137.9,152.1,165.8,179.0,191.7,204.0,216.1,227.8,239.2,250.4,261.3,272.0,282.5,292.8,303.0,312.9],[34.2,49.1,62.2,74.3,85.5,96.2,106.4,116.2,125.7,134.9,143.9,152.7,161.2,169.6,177.8,185.8,193.7,201.5,209.1,216.7,224.1],[25.0,36.1,46.0,55.0,63.6,71.7,79.6,87.1,94.5,101.6,108.6,115.4,122.1,128.7,135.2,141.5,147.8,153.9,160.0,166.0,171.9],[19.2,27.9,35.6,42.8,49.6,56.2,62.5,68.6,74.6,80.4,86.1,91.8,97.3,102.7,108.0,113.3,118.5,123.7,128.7,133.8,138.7],[15.3,22.3,28.6,34.6,40.2,45.7,51.0,56.1,61.2,66.1,71.0,75.8,80.5,85.1,89.7,94.3,98.8,103.2,107.7,112.0,116.4],[12.5,18.3,23.7,28.7,33.6,38.3,42.8,47.3,51.7,56.0,60.3,64.5,68.6,72.8,76.8,80.9,84.9,88.9,92.8,96.7,100.6],[10.5,15.5,20.1,24.5,28.7,32.8,36.9,40.8,44.7,48.6,52.4,56.2,60.0,63.7,67.4,71.1,74.8,78.4,82.0,85.6,89.2],[8.9,13.3,17.3,21.2,25.0,28.7,32.4,36.0,39.5,43.0,46.5,50.0,53.5,56.9,60.4,63.8,67.2,70.5,73.9,77.3,80.6],[7.7,11.6,15.2,18.7,22.2,25.6,28.9,32.2,35.5,38.8,42.0,45.3,48.5,51.7,54.9,58.1,61.3,64.5,67.7,70.9,74.1],[6.8,10.3,13.6,16.8,19.9,23.1,26.2,29.3,32.3,35.4,38.5,41.5,44.6,47.7,50.7,53.8,56.8,59.9,62.9,66.0,69.0],[6.0,9.2,12.2,15.2,18.2,21.1,24.0,26.9,29.8,32.7,35.7,38.6,41.5,44.4,47.4,50.3,53.2,56.2,59.1,62.1,65.0],[5.4,8.3,11.2,13.9,16.7,19.5,22.2,25.0,27.8,30.6,33.4,36.2,39.0,41.8,44.7,47.5,50.4,53.2,56.1,58.9,61.8],[4.9,7.6,10.3,12.9,15.5,18.1,20.8,23.5,26.1,28.8,31.5,34.3,37.0,39.7,42.5,45.3,48.0,50.8,53.6,56.4,59.2],[4.5,7.0,9.5,12.0,14.5,17.1,19.6,22.2,24.8,27.4,30.0,32.7,35.3,38.0,40.7,43.4,46.1,48.9,51.6,54.3,57.1],[4.1,6.5,8.9,11.3,13.7,16.1,18.6,21.1,23.6,26.2,28.8,31.4,34.0,36.6,39.2,41.9,44.6,47.2,49.9,52.6,55.3],[3.8,6.1,8.4,10.7,13.0,15.4,17.8,20.2,22.7,25.2,27.7,30.2,32.8,35.4,38.0,40.6,43.2,45.9,48.5,51.2,53.9],[3.6,5.7,7.9,10.1,12.4,14.7,17.1,19.5,21.9,24.3,26.8,29.3,31.8,34.4,37.0,39.5,42.1,44.8,47.4,50.0,52.7],[3.4,5.4,7.5,9.7,11.9,14.2,16.5,18.8,21.2,23.6,26.1,28.5,31.0,33.5,36.1,38.6,41.2,43.8,46.4,49.0,51.6],[3.2,5.2,7.2,9.3,11.5,13.7,16.0,18.3,20.6,23.0,25.4,27.9,30.3,32.8,35.3,37.9,40.4,43.0,45.6,48.1,50.7]],"S":[[276.9,163.6,116.5,90.6,74.2,63.0,54.8,48.5,43.5,39.5,36.2,33.5,31.1,29.1,27.3,25.8,24.4,23.2,22.1,21.1,20.2],[246.8,145.9,103.8,80.8,66.2,56.2,48.8,43.3,38.8,35.3,32.3,29.9,27.8,26.0,24.4,23.0,21.8,20.7,19.7,18.8,18.0],[227.5,134.5,95.8,74.5,61.1,51.8,45.1,39.9,35.9,32.6,29.9,27.6,25.7,24.0,22.5,21.3,20.1,19.1,18.2,17.4,16.7],[214.0,126.5,90.1,70.1,57.5,48.8,42.4,37.6,33.8,30.7,28.1,26.0,24.2,22.6,21.2,20.0,19.0,18.0,17.2,16.4,15.7],[203.4,120.3,85.7,66.7,54.7,46.4,40.4,35.8,32.1,29.2,26.8,24.7,23.0,21.5,20.2,19.1,18.1,17.2,16.4,15.6,15.0],[194.6,115.1,82.0,63.8,52.3,44.4,38.7,34.2,30.8,28.0,25.6,23.7,22.0,20.6,19.4,18.3,17.3,16.5,15.7,15.0,14.4],[187.0,110.6,78.8,61.3,50.3,42.7,37.2,32.9,29.6,26.9,24.7,22.8,21.2,19.8,18.6,17.6,16.7,15.8,15.1,14.4,13.8],[180.0,106.5,75.9,59.1,48.4,41.1,35.8,31.7,28.5,25.9,23.8,22.0,20.4,19.1,18.0,17.0,16.1,15.3,14.6,13.9,13.3],[172.9,102.3,72.9,56.8,46.6,39.5,34.4,30.5,27.4,24.9,22.9,21.1,19.7,18.4,17.3,16.3,15.5,14.7,14.0,13.4,12.8],[164.7,97.5,69.4,54.1,44.4,37.7,32.8,29.1,26.1,23.8,21.8,20.2,18.8,17.6,16.5,15.6,14.8,14.0,13.4,12.8,12.3],[154.5,91.4,65.2,50.7,41.6,35.4,30.8,27.3,24.5,22.3,20.5,18.9,17.6,16.5,15.5,14.6,13.9,13.2,12.6,12.0,11.5],[142.2,84.1,60.0,46.7,38.3,32.6,28.4,25.1,22.6,20.6,18.9,17.5,16.2,15.2,14.3,13.5,12.8,12.2,11.6,11.1,10.6],[128.3,76.0,54.1,42.2,34.6,29.4,25.6,22.7,20.4,18.6,17.1,15.8,14.7,13.7,12.9,12.2,11.6,11.0,10.5,10.0,9.6],[113.6,67.3,48.0,37.4,30.7,26.1,22.7,20.1,18.1,16.5,15.1,14.0,13.0,12.2,11.5,10.8,10.3,9.8,9.3,8.9,8.5],[98.8,58.5,41.7,32.5,26.7,22.7,19.8,17.5,15.8,14.3,13.2,12.2,11.3,10.6,10.0,9.4,9.0,8.5,8.1,7.8,7.5],[83.7,49.6,35.4,27.6,22.7,19.3,16.8,14.9,13.4,12.2,11.2,10.4,9.6,9.0,8.5,8.0,7.6,7.2,6.9,6.6,6.3],[68.7,40.7,29.0,22.6,18.6,15.8,13.8,12.2,11.0,10.0,9.2,8.5,7.9,7.4,7.0,6.6,6.3,6.0,5.7,5.4,5.2],[53.3,31.6,22.6,17.6,14.5,12.3,10.7,9.5,8.6,7.8,7.2,6.6,6.2,5.8,5.4,5.1,4.9,4.6,4.4,4.2,4.1],[37.6,22.3,15.9,12.4,10.2,8.7,7.6,6.7,6.0,5.5,5.1,4.7,4.4,4.1,3.9,3.6,3.5,3.3,3.1,3.0,2.9],[21.2,12.5,9.0,7.0,5.7,4.9,4.3,3.8,3.4,3.1,2.9,2.6,2.5,2.3,2.2,2.1,2.0,1.9,1.8,1.7,1.6],[3.4,2.0,1.4,1.1,0.9,0.8,0.7,0.6,0.5,0.5,0.5,0.4,0.4,0.4,0.4,0.3,0.3,0.3,0.3,0.3,0.3]],"IR":[[0.361141206211629,0.6112469437652812,0.8583690987124464,1.1037527593818985,1.3477088948787062,1.5873015873015872,1.8248175182481752,2.0618556701030926,2.2988505747126435,2.5316455696202533,2.762430939226519,2.985074626865672,3.215434083601286,3.4364261168384878,3.663003663003663,3.875968992248062,4.0983606557377055,4.310344827586207,4.524886877828054,4.739336492890995,4.9504950495049505],[0.4051863857374392,0.6854009595613434,0.9633911368015414,1.2376237623762376,1.510574018126888,1.779359430604982,2.0491803278688527,2.309468822170901,2.577319587628866,2.8328611898017,3.0959752321981426,3.3444816053511706,3.597122302158273,3.8461538461538463,4.0983606557377055,4.3478260869565215,4.587155963302752,4.830917874396135,5.0761421319796955,5.319148936170213,5.555555555555555],[0.43956043956043955,0.7434944237918215,1.0438413361169103,1.342281879194631,1.6366612111292962,1.9305019305019306,2.2172949002217295,2.5062656641604013,2.785515320334262,3.067484662576687,3.3444816053511706,3.623188405797101,3.8910505836575875,4.166666666666667,4.444444444444445,4.694835680751174,4.975124378109452,5.2356020942408374,5.4945054945054945,5.74712643678161,5.9880239520958085],[0.4672897196261682,0.7905138339920948,1.109877913429523,1.4265335235378032,1.7391304347826086,2.0491803278688527,2.358490566037736,2.6595744680851063,2.958579881656805,3.257328990228013,3.558718861209964,3.8461538461538463,4.132231404958678,4.424778761061947,4.716981132075472,5.0,5.2631578947368425,5.555555555555555,5.813953488372094,6.097560975609756,6.369426751592357],[0.4916420845624385,0.8312551953449709,1.1668611435239207,1.4992503748125936,1.8281535648994514,2.1551724137931036,2.4752475247524752,2.7932960893854752,3.115264797507788,3.4246575342465753,3.7313432835820897,4.048582995951417,4.3478260869565215,4.651162790697675,4.9504950495049505,5.2356020942408374,5.524861878453038,5.813953488372094,6.097560975609756,6.410256410256411,6.666666666666667],[0.513874614594039,0.8688097306689835,1.2195121951219512,1.567398119122257,1.9120458891013385,2.2522522522522523,2.5839793281653747,2.923976608187134,3.2467532467532467,3.5714285714285716,3.90625,4.219409282700422,4.545454545454546,4.854368932038835,5.154639175257732,5.46448087431694,5.780346820809248,6.0606060606060606,6.369426751592357,6.666666666666667,6.944444444444445],[0.5347593582887701,0.9041591320072333,1.2690355329949239,1.6313213703099512,1.9880715705765408,2.34192037470726,2.6881720430107525,3.0395136778115504,3.378378378378378,3.717472118959108,4.048582995951417,4.385964912280701,4.716981132075472,5.05050505050505,5.376344086021505,5.681818181818182,5.9880239520958085,6.329113924050633,6.622516556291391,6.944444444444445,7.246376811594202],[0.5555555555555556,0.9389671361502347,1.3175230566534912,1.6920473773265652,2.066115702479339,2.4330900243309004,2.7932960893854752,3.1545741324921135,3.508771929824561,3.8610038610038613,4.201680672268908,4.545454545454546,4.901960784313726,5.2356020942408374,5.555555555555555,5.882352941176471,6.211180124223602,6.5359477124183005,6.8493150684931505,7.194244604316546,7.518796992481203],[0.578368999421631,0.9775171065493646,1.371742112482853,1.7605633802816902,2.1459227467811157,2.5316455696202533,2.906976744186047,3.278688524590164,3.6496350364963503,4.016064257028113,4.366812227074236,4.739336492890995,5.0761421319796955,5.434782608695652,5.780346820809248,6.134969325153374,6.451612903225806,6.802721088435375,7.142857142857143,7.462686567164179,7.8125],[0.6071645415907712,1.0256410256410255,1.440922190201729,1.8484288354898335,2.2522522522522523,2.652519893899204,3.048780487804878,3.4364261168384878,3.8314176245210727,4.201680672268908,4.587155963302752,4.9504950495049505,5.319148936170213,5.681818181818182,6.0606060606060606,6.410256410256411,6.756756756756756,7.142857142857143,7.462686567164179,7.8125,8.130081300813007],[0.6472491909385113,1.0940919037199124,1.5337423312883436,1.972386587771203,2.4038461538461537,2.824858757062147,3.2467532467532467,3.663003663003663,4.081632653061225,4.484304932735426,4.878048780487805,5.291005291005291,5.681818181818182,6.0606060606060606,6.451612903225806,6.8493150684931505,7.194244604316546,7.575757575757576,7.936507936507937,8.333333333333334,8.695652173913043],[0.7032348804500704,1.1890606420927468,1.6666666666666667,2.141327623126338,2.6109660574412534,3.067484662576687,3.5211267605633805,3.98406374501992,4.424778761061947,4.854368932038835,5.291005291005291,5.714285714285714,6.172839506172839,6.578947368421053,6.9930069930069925,7.407407407407407,7.8125,8.196721311475411,8.620689655172415,9.00900900900901,9.433962264150944],[0.7794232268121589,1.3157894736842106,1.8484288354898335,2.3696682464454977,2.890173410404624,3.4013605442176873,3.90625,4.405286343612335,4.901960784313726,5.376344086021505,5.847953216374268,6.329113924050633,6.802721088435375,7.299270072992701,7.751937984496124,8.196721311475411,8.620689655172415,9.090909090909092,9.523809523809524,10.0,10.416666666666668],[0.8802816901408451,1.485884101040119,2.0833333333333335,2.6737967914438503,3.257328990228013,3.8314176245210727,4.405286343612335,4.975124378109452,5.524861878453038,6.0606060606060606,6.622516556291391,7.142857142857143,7.6923076923076925,8.196721311475411,8.695652173913043,9.25925925925926,9.70873786407767,10.204081632653061,10.75268817204301,11.235955056179774,11.764705882352942],[1.0121457489878543,1.7094017094017093,2.398081534772182,3.076923076923077,3.7453183520599254,4.405286343612335,5.05050505050505,5.714285714285714,6.329113924050633,6.9930069930069925,7.575757575757576,8.196721311475411,8.849557522123893,9.433962264150944,10.0,10.638297872340425,11.11111111111111,11.764705882352942,12.345679012345679,12.820512820512821,13.333333333333334],[1.194743130227001,2.0161290322580645,2.824858757062147,3.623188405797101,4.405286343612335,5.181347150259067,5.9523809523809526,6.7114093959731544,7.462686567164179,8.196721311475411,8.928571428571429,9.615384615384615,10.416666666666668,11.11111111111111,11.764705882352942,12.5,13.157894736842106,13.88888888888889,14.492753623188404,15.151515151515152,15.873015873015873],[1.455604075691412,2.457002457002457,3.4482758620689653,4.424778761061947,5.376344086021505,6.329113924050633,7.246376811594202,8.196721311475411,9.090909090909092,10.0,10.869565217391305,11.764705882352942,12.658227848101266,13.513513513513512,14.285714285714286,15.151515151515152,15.873015873015873,16.666666666666668,17.543859649122805,18.51851851851852,19.23076923076923],[1.876172607879925,3.1645569620253164,4.424778761061947,5.681818181818182,6.896551724137931,8.130081300813007,9.345794392523365,10.526315789473685,11.627906976744187,12.820512820512821,13.88888888888889,15.151515151515152,16.129032258064516,17.24137931034483,18.51851851851852,19.607843137254903,20.408163265306122,21.73913043478261,22.727272727272727,23.80952380952381,24.390243902439025],[2.6595744680851063,4.484304932735426,6.289308176100628,8.064516129032258,9.803921568627452,11.49425287356322,13.157894736842106,14.925373134328359,16.666666666666668,18.181818181818183,19.607843137254903,21.27659574468085,22.727272727272727,24.390243902439025,25.641025641025642,27.77777777777778,28.571428571428573,30.303030303030305,32.25806451612903,33.333333333333336,34.48275862068966],[4.716981132075472,8.0,11.11111111111111,14.285714285714286,17.543859649122805,20.408163265306122,23.255813953488374,26.315789473684212,29.411764705882355,32.25806451612903,34.48275862068966,38.46153846153846,40.0,43.47826086956522,45.45454545454545,47.61904761904762,50.0,52.631578947368425,55.55555555555556,58.82352941176471,62.5],[29.411764705882355,50.0,71.42857142857143,90.9090909090909,111.11111111111111,125.0,142.85714285714286,166.66666666666669,200.0,200.0,200.0,250.0,250.0,250.0,250.0,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337]]},"cpeptide":{"gs":[3.0,4.1,5.2,6.3,7.4,8.5,9.6,10.7,11.8,12.9,14.0,15.1,16.2,17.3,18.4,19.5,20.6,21.7,22.8,23.9,25.0],"ps":[0.2,0.365,0.53,0.695,0.86,1.025,1.19,1.355,1.52,1.685,1.85,2.015,2.18,2.345,2.51,2.675,2.84,3.005,3.17,3.335,3.5],"B":[[151.8,226.1,289.8,347.3,400.6,450.8,498.5,544.3,588.3,631.0,672.5,712.9,752.3,790.9,828.7,865.8,902.2,938.1,973.4,1008.2,1042.6],[81.0,121.2,155.8,187.3,216.7,244.4,270.9,296.4,321.1,345.0,368.3,391.1,413.4,435.3,456.8,478.0,498.8,519.4,539.7,559.7,579.6],[50.5,75.9,98.0,118.2,137.2,155.2,172.4,189.1,205.3,221.1,236.5,251.7,266.5,281.2,295.6,309.8,323.8,337.7,351.5,365.1,378.6],[34.6,52.3,67.9,82.2,95.7,108.6,121.1,133.1,144.9,156.4,167.7,178.9,189.8,200.7,211.4,221.9,232.4,242.8,253.2,263.4,273.6],[25.3,38.5,50.2,61.1,71.4,81.3,90.9,100.3,109.4,118.5,127.3,136.1,144.8,153.4,161.9,170.4,178.8,187.1,195.4,203.7,212.0],[19.4,29.8,39.0,47.7,55.9,63.9,71.7,79.4,86.9,94.3,101.6,108.9,116.1,123.3,130.4,137.5,144.6,151.7,158.7,165.8,172.8],[15.4,23.8,31.4,38.6,45.5,52.2,58.8,65.2,71.6,78.0,84.3,90.5,96.8,103.0,109.2,115.4,121.7,127.9,134.1,140.3,146.5],[12.6,19.7,26.1,32.2,38.1,43.9,49.6,55.3,60.9,66.5,72.0,77.6,83.2,88.7,94.3,99.9,105.5,111.1,116.7,122.4,128.0],[10.6,16.6,22.1,27.5,32.7,37.8,42.9,48.0,53.0,58.1,63.1,68.2,73.2,78.3,83.5,88.6,93.8,98.9,104.2,109.4,114.7],[9.0,14.3,19.2,23.9,28.6,33.2,37.9,42.5,47.1,51.7,56.4,61.1,65.8,70.6,75.3,80.2,85.0,89.9,94.8,99.7,104.7],[7.8,12.5,16.9,21.2,25.5,29.7,34.0,38.3,42.6,46.9,51.3,55.7,60.1,64.6,69.2,73.7,78.3,83.0,87.7,92.4,97.2],[6.9,11.1,15.1,19.0,23.0,26.9,30.9,35.0,39.0,43.1,47.3,51.5,55.7,60.0,64.4,68.7,73.2,77.6,82.2,86.7,91.4],[6.1,9.9,13.6,17.3,21.0,24.7,28.5,32.3,36.2,40.1,44.1,48.1,52.2,56.4,60.6,64.8,69.1,73.5,77.9,82.3,86.8],[5.5,9.0,12.5,15.9,19.4,23.0,26.6,30.2,33.9,37.7,41.6,45.5,49.4,53.5,57.5,61.7,65.9,70.1,74.4,78.8,83.2],[5.0,8.3,11.5,14.8,18.1,21.5,25.0,28.5,32.1,35.8,39.5,43.3,47.2,51.1,55.1,59.2,63.3,67.5,71.7,76.0,80.3],[4.6,7.6,10.7,13.8,17.0,20.3,23.6,27.1,30.6,34.2,37.8,41.5,45.3,49.2,53.1,57.1,61.2,65.3,69.5,73.7,78.0],[4.2,7.1,10.0,13.0,16.1,19.3,22.5,25.9,29.3,32.8,36.4,40.1,43.8,47.6,51.5,55.4,59.5,63.5,67.7,71.8,76.1],[3.9,6.6,9.5,12.4,15.4,18.4,21.6,24.9,28.3,31.7,35.3,38.9,42.6,46.3,50.2,54.1,58.0,62.1,66.2,70.3,74.5],[3.6,6.3,9.0,11.8,14.7,17.7,20.9,24.1,27.4,30.8,34.3,37.9,41.5,45.2,49.0,52.9,56.8,60.8,64.9,69.0,73.2],[3.4,5.9,8.6,11.3,14.2,17.1,20.2,23.4,26.7,30.0,33.5,37.0,40.6,44.3,48.1,51.9,55.9,59.8,63.9,68.0,72.1],[3.2,5.6,8.2,10.9,13.7,16.6,19.6,22.8,26.0,29.4,32.8,36.3,39.9,43.6,47.3,51.1,55.0,59.0,63.0,67.1,71.2]],"S":[[272.6,149.4,102.9,78.5,63.5,53.3,45.9,40.3,36.0,32.5,29.6,27.2,25.1,23.4,21.8,20.5,19.3,18.3,17.3,16.5,15.7],[242.9,133.2,91.8,70.0,56.6,47.5,41.0,36.0,32.1,29.0,26.4,24.2,22.4,20.9,19.5,18.3,17.2,16.3,15.5,14.7,14.0],[224.0,122.8,84.6,64.6,52.2,43.8,37.8,33.2,29.6,26.7,24.4,22.4,20.7,19.3,18.0,16.9,15.9,15.1,14.3,13.6,13.0],[210.6,115.5,79.6,60.7,49.1,41.2,35.5,31.2,27.9,25.2,22.9,21.1,19.5,18.1,16.9,15.9,15.0,14.2,13.5,12.8,12.2],[200.2,109.8,75.7,57.7,46.7,39.2,33.8,29.7,26.5,23.9,21.8,20.0,18.5,17.2,16.1,15.1,14.3,13.5,12.8,12.2,11.6],[191.5,105.0,72.4,55.3,44.7,37.5,32.4,28.4,25.4,22.9,20.9,19.2,17.8,16.5,15.4,14.5,13.7,12.9,12.3,11.7,11.1],[184.0,100.9,69.6,53.1,43.0,36.1,31.1,27.3,24.4,22.0,20.1,18.5,17.1,15.9,14.9,14.0,13.2,12.4,11.8,11.2,10.7],[177.1,97.1,67.0,51.1,41.4,34.7,29.9,26.3,23.5,21.2,19.3,17.8,16.4,15.3,14.3,13.4,12.7,12.0,11.4,10.8,10.3],[170.1,93.3,64.3,49.1,39.7,33.4,28.8,25.3,22.6,20.4,18.6,17.1,15.8,14.7,13.8,12.9,12.2,11.5,10.9,10.4,9.9],[162.0,88.9,61.3,46.8,37.9,31.8,27.4,24.1,21.5,19.4,17.7,16.3,15.1,14.0,13.1,12.3,11.6,11.0,10.4,9.9,9.5],[152.0,83.4,57.5,43.9,35.5,29.8,25.7,22.6,20.2,18.2,16.6,15.3,14.2,13.2,12.3,11.6,10.9,10.3,9.8,9.3,8.9],[139.8,76.7,52.9,40.4,32.7,27.5,23.7,20.8,18.6,16.8,15.3,14.1,13.0,12.1,11.4,10.7,10.1,9.5,9.0,8.6,8.2],[126.2,69.2,47.8,36.5,29.5,24.8,21.4,18.8,16.8,15.2,13.8,12.7,11.8,11.0,10.3,9.6,9.1,8.6,8.2,7.8,7.4],[111.8,61.3,42.3,32.3,26.2,22.0,19.0,16.7,14.9,13.5,12.3,11.3,10.5,9.7,9.1,8.6,8.1,7.6,7.3,6.9,6.6],[97.1,53.3,36.8,28.1,22.7,19.1,16.5,14.5,13.0,11.7,10.7,9.8,9.1,8.5,7.9,7.5,7.0,6.7,6.3,6.0,5.7],[82.3,45.2,31.2,23.8,19.3,16.2,14.0,12.3,11.0,9.9,9.1,8.3,7.7,7.2,6.7,6.3,6.0,5.7,5.4,5.1,4.9],[67.5,37.1,25.6,19.5,15.8,13.3,11.5,10.1,9.0,8.2,7.4,6.9,6.3,5.9,5.5,5.2,4.9,4.7,4.4,4.2,4.0],[52.4,28.8,19.9,15.2,12.3,10.4,8.9,7.9,7.0,6.4,5.8,5.3,4.9,4.6,4.3,4.1,3.8,3.6,3.4,3.3,3.1],[37.0,20.3,14.0,10.7,8.7,7.3,6.3,5.6,5.0,4.5,4.1,3.8,3.5,3.3,3.1,2.9,2.7,2.6,2.4,2.3,2.2],[20.8,11.4,7.9,6.0,4.9,4.1,3.6,3.1,2.8,2.5,2.3,2.1,2.0,1.8,1.7,1.6,1.5,1.5,1.4,1.3,1.3],[3.3,1.8,1.3,1.0,0.8,0.7,0.6,0.5,0.5,0.4,0.4,0.3,0.3,0.3,0.3,0.3,0.2,0.2,0.2,0.2,0.2]],"IR":[[0.3668378576669112,0.6693440428380187,0.9718172983479105,1.2738853503184713,1.5748031496062993,1.876172607879925,2.178649237472767,2.481389578163772,2.7777777777777777,3.076923076923077,3.378378378378378,3.6764705882352944,3.98406374501992,4.273504273504273,4.587155963302752,4.878048780487805,5.181347150259067,5.46448087431694,5.780346820809248,6.0606060606060606,6.369426751592357],[0.41169205434335115,0.7507507507507508,1.0893246187363834,1.4285714285714286,1.7667844522968197,2.1052631578947367,2.4390243902439024,2.7777777777777777,3.115264797507788,3.4482758620689653,3.787878787878788,4.132231404958678,4.464285714285714,4.784688995215311,5.128205128205129,5.46448087431694,5.813953488372094,6.134969325153374,6.451612903225806,6.802721088435375,7.142857142857143],[0.44642857142857145,0.8143322475570033,1.182033096926714,1.5479876160990713,1.9157088122605364,2.2831050228310503,2.6455026455026456,3.012048192771084,3.378378378378378,3.7453183520599254,4.0983606557377055,4.464285714285714,4.830917874396135,5.181347150259067,5.555555555555555,5.91715976331361,6.289308176100628,6.622516556291391,6.9930069930069925,7.352941176470589,7.6923076923076925],[0.4748338081671415,0.8658008658008658,1.256281407035176,1.6474464579901154,2.0366598778004072,2.4271844660194173,2.816901408450704,3.2051282051282053,3.5842293906810037,3.9682539682539684,4.366812227074236,4.739336492890995,5.128205128205129,5.524861878453038,5.91715976331361,6.289308176100628,6.666666666666667,7.042253521126761,7.407407407407407,7.8125,8.196721311475411],[0.4995004995004995,0.9107468123861566,1.321003963011889,1.7331022530329288,2.141327623126338,2.5510204081632653,2.958579881656805,3.367003367003367,3.7735849056603774,4.184100418410042,4.587155963302752,5.0,5.405405405405405,5.813953488372094,6.211180124223602,6.622516556291391,6.9930069930069925,7.407407407407407,7.8125,8.196721311475411,8.620689655172415],[0.5221932114882507,0.9523809523809523,1.3812154696132595,1.8083182640144666,2.237136465324385,2.6666666666666665,3.0864197530864197,3.5211267605633805,3.937007874015748,4.366812227074236,4.784688995215311,5.208333333333334,5.617977528089887,6.0606060606060606,6.4935064935064934,6.896551724137931,7.299270072992701,7.751937984496124,8.130081300813007,8.547008547008547,9.00900900900901],[0.5434782608695652,0.9910802775024776,1.4367816091954024,1.8832391713747645,2.3255813953488373,2.7700831024930745,3.215434083601286,3.663003663003663,4.0983606557377055,4.545454545454546,4.975124378109452,5.405405405405405,5.847953216374268,6.289308176100628,6.7114093959731544,7.142857142857143,7.575757575757576,8.064516129032258,8.47457627118644,8.928571428571429,9.345794392523365],[0.564652738565782,1.0298661174047374,1.492537313432836,1.9569471624266144,2.4154589371980677,2.881844380403458,3.3444816053511706,3.802281368821293,4.25531914893617,4.716981132075472,5.181347150259067,5.617977528089887,6.097560975609756,6.5359477124183005,6.9930069930069925,7.462686567164179,7.874015748031496,8.333333333333334,8.771929824561402,9.25925925925926,9.70873786407767],[0.5878894767783657,1.0718113612004287,1.5552099533437014,2.0366598778004072,2.5188916876574305,2.9940119760479043,3.4722222222222223,3.952569169960474,4.424778761061947,4.901960784313726,5.376344086021505,5.847953216374268,6.329113924050633,6.802721088435375,7.246376811594202,7.751937984496124,8.196721311475411,8.695652173913043,9.174311926605505,9.615384615384615,10.1010101010101],[0.6172839506172839,1.124859392575928,1.6313213703099512,2.1367521367521367,2.638522427440633,3.144654088050314,3.6496350364963503,4.149377593360995,4.651162790697675,5.154639175257732,5.649717514124294,6.134969325153374,6.622516556291391,7.142857142857143,7.633587786259542,8.130081300813007,8.620689655172415,9.090909090909092,9.615384615384615,10.1010101010101,10.526315789473685],[0.6578947368421053,1.199040767386091,1.7391304347826086,2.277904328018223,2.816901408450704,3.3557046979865772,3.8910505836575875,4.424778761061947,4.9504950495049505,5.4945054945054945,6.024096385542168,6.5359477124183005,7.042253521126761,7.575757575757576,8.130081300813007,8.620689655172415,9.174311926605505,9.70873786407767,10.204081632653061,10.75268817204301,11.235955056179774],[0.7153075822603719,1.303780964797914,1.890359168241966,2.4752475247524752,3.0581039755351678,3.6363636363636362,4.219409282700422,4.8076923076923075,5.376344086021505,5.9523809523809526,6.5359477124183005,7.092198581560284,7.6923076923076925,8.264462809917356,8.771929824561402,9.345794392523365,9.900990099009901,10.526315789473685,11.11111111111111,11.627906976744187,12.195121951219512],[0.7923930269413629,1.445086705202312,2.092050209205021,2.73972602739726,3.389830508474576,4.032258064516129,4.672897196261682,5.319148936170213,5.9523809523809526,6.578947368421053,7.246376811594202,7.874015748031496,8.47457627118644,9.090909090909092,9.70873786407767,10.416666666666668,10.989010989010989,11.627906976744187,12.195121951219512,12.820512820512821,13.513513513513512],[0.8944543828264758,1.6313213703099512,2.364066193853428,3.0959752321981426,3.816793893129771,4.545454545454546,5.2631578947368425,5.9880239520958085,6.7114093959731544,7.407407407407407,8.130081300813007,8.849557522123893,9.523809523809524,10.309278350515465,10.989010989010989,11.627906976744187,12.345679012345679,13.157894736842106,13.698630136986301,14.492753623188404,15.151515151515152],[1.0298661174047374,1.876172607879925,2.717391304347826,3.558718861209964,4.405286343612335,5.2356020942408374,6.0606060606060606,6.896551724137931,7.6923076923076925,8.547008547008547,9.345794392523365,10.204081632653061,10.989010989010989,11.764705882352942,12.658227848101266,13.333333333333334,14.285714285714286,14.925373134328359,15.873015873015873,16.666666666666668,17.543859649122805],[1.2150668286755772,2.2123893805309733,3.2051282051282053,4.201680672268908,5.181347150259067,6.172839506172839,7.142857142857143,8.130081300813007,9.090909090909092,10.1010101010101,10.989010989010989,12.048192771084336,12.987012987012987,13.88888888888889,14.925373134328359,15.873015873015873,16.666666666666668,17.543859649122805,18.51851851851852,19.607843137254903,20.408163265306122],[1.4814814814814814,2.6954177897574123,3.90625,5.128205128205129,6.329113924050633,7.518796992481203,8.695652173913043,9.900990099009901,11.11111111111111,12.195121951219512,13.513513513513512,14.492753623188404,15.873015873015873,16.94915254237288,18.181818181818183,19.23076923076923,20.408163265306122,21.27659574468085,22.727272727272727,23.80952380952381,25.0],[1.9083969465648856,3.4722222222222223,5.025125628140704,6.578947368421053,8.130081300813007,9.615384615384615,11.235955056179774,12.658227848101266,14.285714285714286,15.625,17.24137931034483,18.867924528301888,20.408163265306122,21.73913043478261,23.255813953488374,24.390243902439025,26.315789473684212,27.77777777777778,29.411764705882355,30.303030303030305,32.25806451612903],[2.7027027027027026,4.926108374384237,7.142857142857143,9.345794392523365,11.49425287356322,13.698630136986301,15.873015873015873,17.857142857142858,20.0,22.22222222222222,24.390243902439025,26.315789473684212,28.571428571428573,30.303030303030305,32.25806451612903,34.48275862068966,37.03703703703704,38.46153846153846,41.66666666666667,43.47826086956522,45.45454545454545],[4.8076923076923075,8.771929824561402,12.658227848101266,16.666666666666668,20.408163265306122,24.390243902439025,27.77777777777778,32.25806451612903,35.714285714285715,40.0,43.47826086956522,47.61904761904762,50.0,55.55555555555556,58.82352941176471,62.5,66.66666666666667,66.66666666666667,71.42857142857143,76.92307692307692,76.92307692307692],[30.303030303030305,55.55555555555556,76.92307692307692,100.0,125.0,142.85714285714286,166.66666666666669,200.0,200.0,250.0,250.0,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337,333.33333333333337,500.0,500.0,500.0,500.0,500.0]]}};
+
+const INS_PMOL_PER_UU  = 6.945;
+const CP_MW            = 3020;
+const CP_NGML_TO_NMOLL = 1000 / CP_MW;
+
+const TAB_INFO = {
+  insulin: {
+    label:'空腹時インスリン (RIA)', unit:'μU/mL', ph:'例: 7.7',
+    pmin: 20 / INS_PMOL_PER_UU, pmax: 400 / INS_PMOL_PER_UU,
+    toInternal: v => v * INS_PMOL_PER_UU,
+    rangeText: () => `有効範囲 — インスリン(RIA): ${(20/INS_PMOL_PER_UU).toFixed(1)}〜${(400/INS_PMOL_PER_UU).toFixed(1)} μU/mL`,
+  },
+  specific: {
+    label:'空腹時インスリン (特異的)', unit:'μU/mL', ph:'例: 6.7',
+    pmin: 20 / INS_PMOL_PER_UU, pmax: 300 / INS_PMOL_PER_UU,
+    toInternal: v => v * INS_PMOL_PER_UU,
+    rangeText: () => `有効範囲 — 特異的インスリン: ${(20/INS_PMOL_PER_UU).toFixed(1)}〜${(300/INS_PMOL_PER_UU).toFixed(1)} μU/mL`,
+  },
+  cpeptide: {
+    label:'空腹時Cペプチド', unit:'ng/mL', ph:'例: 1.39',
+    pmin: 0.2 / CP_NGML_TO_NMOLL, pmax: 3.5 / CP_NGML_TO_NMOLL,
+    toInternal: v => v * CP_NGML_TO_NMOLL,
+    rangeText: () => `有効範囲 — Cペプチド: ${(0.2/CP_NGML_TO_NMOLL).toFixed(2)}〜${(3.5/CP_NGML_TO_NMOLL).toFixed(2)} ng/mL`,
+  },
+};
+
+// 双三次補間（Catmull-Rom, 4x4近傍）。Oxford DTU検証グリッドは格子点間隔が粗く、
+// 単純な双線形補間では公式HOMA2 Calculatorとの差が数%生じ得るため、
+// 曲面の曲率をより滑らかに近似する双三次補間に変更。
+// オーバーシュート対策として、結果を周囲4格子点（双線形セル）の値域内にクランプする。
+function catmullRom1D(p0, p1, p2, p3, t) {
+  return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+}
+function clampIdx(i, maxIdx) { return Math.max(0, Math.min(maxIdx, i)); }
+function bicubicSample(arr, gi, pi, tg, tp, nMax, mMax) {
+  const rows = [];
+  for (let dg = -1; dg <= 2; dg++) {
+    const ii = clampIdx(gi + dg, nMax);
+    const pts = [];
+    for (let dp = -1; dp <= 2; dp++) pts.push(arr[ii][clampIdx(pi + dp, mMax)]);
+    rows.push(catmullRom1D(pts[0], pts[1], pts[2], pts[3], tp));
+  }
+  return catmullRom1D(rows[0], rows[1], rows[2], rows[3], tg);
+}
+function interpGrid(grid, g, p) {
+  const gs = grid.gs, ps = grid.ps;
+  if (g < gs[0] || g > gs[gs.length-1] || p < ps[0] || p > ps[ps.length-1]) return null;
+  let gi = gs.findIndex(v => v > g);
+  if (gi < 0) gi = gs.length - 1;
+  if (gi === 0) gi = 1;
+  gi -= 1;
+  let pi = ps.findIndex(v => v > p);
+  if (pi < 0) pi = ps.length - 1;
+  if (pi === 0) pi = 1;
+  pi -= 1;
+  const g0=gs[gi], g1=gs[gi+1], p0=ps[pi], p1=ps[pi+1];
+  const tg=(g-g0)/(g1-g0), tp=(p-p0)/(p1-p0);
+  const nMax = gs.length - 1, mMax = ps.length - 1;
+  function interp(arr) {
+    const raw = bicubicSample(arr, gi, pi, tg, tp, nMax, mMax);
+    // 周囲4格子点（このセルの角）の範囲内にクランプしてオーバーシュートを防ぐ
+    const corners = [arr[gi][pi], arr[gi+1][pi], arr[gi][pi+1], arr[gi+1][pi+1]];
+    const lo = Math.min(...corners), hi = Math.max(...corners);
+    return Math.min(Math.max(raw, lo), hi);
+  }
+  return {
+    B:  Math.round(interp(grid.B)  * 10) / 10,
+    S:  Math.round(interp(grid.S)  * 10) / 10,
+    IR: Math.round(interp(grid.IR) * 10000) / 10000,
+  };
+}
+
+let h2Tab = 'insulin';
+let h2GUnit = 'mgdl';
+
+const HOMA2_FORM_HTML = `
+  <div class="tabs">
+    <button class="tab on" onclick="switchTabH2('insulin')">インスリン (RIA)</button>
+    <button class="tab"    onclick="switchTabH2('specific')">特異的インスリン</button>
+    <button class="tab"    onclick="switchTabH2('cpeptide')">Cペプチド</button>
+  </div>
+  <div class="utog">
+    <span>血糖単位:</span>
+    <button class="ubtn on" id="btn-mmol" onclick="setGUnitH2('mmol')">mmol/L</button>
+    <button class="ubtn"    id="btn-mgdl" onclick="setGUnitH2('mgdl')">mg/dL</button>
+  </div>
+  <div class="fields">
+    <div class="field">
+      <label>空腹時血糖値 <span class="req">*</span></label>
+      <div class="inp-w">
+        <input type="text" class="lab-number" id="h2-glu" inputmode="decimal" autocomplete="off" placeholder="例: 88">
+        <span class="unit-lbl" id="h2-g-unit">mg/dL</span>
+      </div>
+    </div>
+    <div class="field">
+      <label id="h2-p-label">空腹時インスリン (RIA) <span class="req">*</span></label>
+      <div class="inp-w">
+        <input type="text" class="lab-number" id="h2-pep" inputmode="decimal" autocomplete="off" placeholder="例: 7.7">
+        <span class="unit-lbl" id="h2-p-unit">μU/mL</span>
+      </div>
+    </div>
+  </div>
+  <div class="range-info" id="h2-range-info"></div>
+`;
+
+function initHoma2Form(){
+  h2Tab = 'insulin';
+  h2GUnit = 'mgdl';
+  setGUnitH2('mgdl');
+  updateRangeInfoH2();
+}
+
+function switchTabH2(tab) {
+  h2Tab = tab;
+  document.querySelectorAll('#input-area .tab').forEach((b,i) =>
+    b.classList.toggle('on', ['insulin','specific','cpeptide'][i] === tab));
+  const info = TAB_INFO[tab];
+  document.getElementById('h2-p-label').innerHTML = info.label + ' <span class="req">*</span>';
+  document.getElementById('h2-p-unit').textContent = info.unit;
+  document.getElementById('h2-pep').placeholder = info.ph;
+  updateRangeInfoH2();
+  document.getElementById('h2-pep').value = '';
+  document.getElementById('h2-glu').value = '';
+  document.getElementById('res-card').classList.add('hidden');
+}
+
+function setGUnitH2(u) {
+  h2GUnit = u;
+  document.getElementById('btn-mmol').classList.toggle('on', u==='mmol');
+  document.getElementById('btn-mgdl').classList.toggle('on', u==='mgdl');
+  document.getElementById('h2-g-unit').textContent = u==='mmol' ? 'mmol/L' : 'mg/dL';
+  document.getElementById('h2-glu').placeholder = u==='mmol' ? '例: 4.9' : '例: 88';
+  updateRangeInfoH2();
+  document.getElementById('h2-glu').value = '';
+  document.getElementById('res-card').classList.add('hidden');
+}
+
+function updateRangeInfoH2() {
+  const gLo = h2GUnit==='mmol' ? '3.0 mmol/L' : `${(3.0*18.018).toFixed(0)} mg/dL`;
+  const gHi = h2GUnit==='mmol' ? '25.0 mmol/L' : `${(25.0*18.018).toFixed(0)} mg/dL`;
+  const pText = TAB_INFO[h2Tab].rangeText();
+  document.getElementById('h2-range-info').textContent =
+    `有効範囲 — 血糖: ${gLo}〜${gHi}　／　${pText}`;
+}
+
+function calculateHoma2() {
+  document.getElementById('res-card').classList.add('hidden');
+  document.getElementById('err-msg').style.display='none';
+  const gRaw = parseFloat(document.getElementById('h2-glu').value);
+  const pRaw = parseFloat(document.getElementById('h2-pep').value);
+
+  if (isNaN(gRaw) || isNaN(pRaw) || gRaw <= 0 || pRaw <= 0) {
+    showErr('血糖値とインスリン/Cペプチド値を正しく入力してください。'); return;
+  }
+
+  const gMmol = h2GUnit === 'mgdl' ? gRaw / 18.018 : gRaw;
+
+  if (gMmol < 3.0 || gMmol > 25.0) {
+    const lo = h2GUnit==='mgdl' ? `${(3.0*18.018).toFixed(0)} mg/dL` : '3.0 mmol/L';
+    const hi = h2GUnit==='mgdl' ? `${(25.0*18.018).toFixed(0)} mg/dL` : '25.0 mmol/L';
+    showErr(`血糖値の有効範囲は ${lo}〜${hi} です。`); return;
+  }
+
+  const info = TAB_INFO[h2Tab];
+  if (pRaw < info.pmin || pRaw > info.pmax) {
+    showErr(`${info.label}の有効範囲は ${info.pmin.toFixed(2)}〜${info.pmax.toFixed(2)} ${info.unit} です。`); return;
+  }
+
+  const pInternal = info.toInternal(pRaw);
+  const result = interpGrid(GRIDS[h2Tab], gMmol, pInternal);
+  if (!result) { showErr('計算できませんでした。入力値を確認してください。'); return; }
+
+  const grid = document.getElementById('res-grid');
+  grid.style.display = 'grid';
+  grid.style.gridTemplateColumns = 'repeat(3,1fr)';
+  grid.innerHTML = `
+    <div class="res-box"><div class="res-lbl">HOMA2-%B</div><div class="res-val">${result.B.toFixed(1)}</div><div class="res-unit">β細胞機能 (%)</div></div>
+    <div class="res-box"><div class="res-lbl">HOMA2-%S</div><div class="res-val">${result.S.toFixed(1)}</div><div class="res-unit">インスリン感受性 (%)</div></div>
+    <div class="res-box"><div class="res-lbl">HOMA2-IR</div><div class="res-val">${result.IR.toFixed(2)}</div><div class="res-unit">インスリン抵抗性</div></div>
+  `;
+
+  document.getElementById('bar-sec-wrap').innerHTML = '';
+
+  const box = document.getElementById('interp-box');
+  box.style.display = 'block';
+  box.className = 'interp brd';
+  box.innerHTML = `<strong>ℹ️ HOMA2の解釈</strong><br>`
+    + `HOMA2-IR = ${result.IR.toFixed(2)}、HOMA2-%S = ${result.S.toFixed(1)}%、HOMA2-%B = ${result.B.toFixed(1)}%。`
+    + `HOMA2は正常若年成人で概ねIR=1、%S=100、%B=100となるよう校正されていますが、HOMA2-IRに普遍的・標準化された臨床診断カットオフはありません。`
+    + `年齢・人種・肥満度・測定法・対象集団により報告される閾値が異なるため、連続値として同一測定系での比較や研究目的に用いるのが適切です。<br>`
+    + `<span style="font-size:.78rem">本ツールはOxford DTU検証データの双三次補間による非公式近似です。厳密な値が必要な場合はOxford公式HOMA2 Calculatorを使用してください。</span>`;
+
+  document.getElementById('res-card').classList.remove('hidden');
+  document.getElementById('res-card').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// 初期表示
+initCategorySelector('homa-beta');
+renderForm('homa-beta');
+</script>
+
+
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js', {updateViaCache:'none'}).then(function(reg){
+      reg.update();
+    }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

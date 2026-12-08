@@ -192,7 +192,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
   <div style="margin-top:.35rem;">本ツールは <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener noreferrer">Creative Commons 表示—非営利—改変禁止 4.0 国際（CC BY-NC-ND 4.0）</a> の下で提供します。<br>
   適切なクレジット表示を条件に、非営利目的で、内容を改変せずに複製・再配布できます。営利利用および改変したものの共有・配布には、<br>
   著作権者の許可が必要です。</div>
-  <div>選択22項目版・2026年11月30日</div>
+  <div>選択22項目版 v2・2026年12月8日</div>
   <details class="usage-guide"><summary>端末別利用ガイド</summary><p>iPhone / iPad：Safariで公開ページを開き、共有 → ホーム画面に追加。<br>Android：Chromeのメニューからアプリをインストール、またはホーム画面に追加。<br>Mac / PC：ブラウザで利用できます。公開後に一度オンラインで読み込むとオフラインでも利用できます（外部の出典リンクは除く）。</p></details>
 </div>
 
@@ -1122,12 +1122,12 @@ const CALCS = [
   },
   {
     id:'fib4', title:'FIB-4 index',
-    desc:'年齢・血小板数・AST・ALTから進行肝線維化のリスクを層別化します。血小板数は「万/μL」で入力してください。MASLD/NAFLDでは35〜64歳は1.3未満を低リスク、2.67超を高リスクの目安とし、65歳以上では年齢による偽陽性を減らすため低リスク側のカットオフを2.0に上げます。35歳未満では精度が低いため単独判定に不向きです。',
-    inputs:[{label:'年齢',unit:'歳',ph:'55'},{label:'血小板数',unit:'万/μL',ph:'20.0'},{label:'AST',unit:'U/L',ph:'40'},{label:'ALT',unit:'U/L',ph:'35'}],
+    desc:'年齢・血小板数・AST・ALTから進行肝線維化のリスクを層別化します。血小板数はSI単位（×10⁹/L）または万/μLを選択できます。例：200 ×10⁹/L = 20万/μL。単位変更時は血小板数を再入力してください。MASLD/NAFLDでは35〜64歳は1.3未満を低リスク、2.67超を高リスクの目安とし、65歳以上では年齢による偽陽性を減らすため低リスク側のカットオフを2.0に上げます。35歳未満では精度が低いため単独判定に不向きです。',
+    inputs:[{label:'年齢',unit:'歳',ph:'55'},{label:'血小板数',unit:'×10⁹/L',ph:'200',plateletUnit:true},{label:'AST',unit:'U/L',ph:'40'},{label:'ALT',unit:'U/L',ph:'35'}],
     validate:(v)=> baseValidate(v),
     compute:(v)=>{
       const age=v[0];
-      const plt=v[1]*10;
+      const plt=v[1];
       const val=(age*v[2])/(plt*Math.sqrt(v[3]));
       let interp;
       if(age<35){
@@ -1146,14 +1146,14 @@ const CALCS = [
   },
   {
     id:'nafld-fibrosis', title:'NAFLD fibrosis score (NFS)',
-    desc:'年齢・BMI・糖代謝異常・AST/ALT比・血小板・AlbからNAFLD fibrosis scoreを算出し、advanced fibrosisの低・中間・高リスクを参考分類します。',
+    desc:'年齢・BMI・糖代謝異常・AST/ALT比・血小板・AlbからNAFLD fibrosis scoreを算出し、advanced fibrosisの低・中間・高リスクを参考分類します。血小板数はSI単位（×10⁹/L）または万/μLを選択できます。例：200 ×10⁹/L = 20万/μL。単位変更時は血小板数を再入力してください。',
     inputs:[
       {label:'年齢',unit:'歳',ph:'58'},
       {label:'BMI',unit:'kg/m²',ph:'29'},
       {label:'IFGまたは糖尿病',type:'select',options:[{value:'no',label:'なし'},{value:'yes',label:'あり'}]},
       {label:'AST',unit:'U/L',ph:'40'},
       {label:'ALT',unit:'U/L',ph:'55'},
-      {label:'血小板',unit:'×10⁴/μL',ph:'18'},
+      {label:'血小板数',unit:'×10⁹/L',ph:'200',plateletUnit:true},
       {label:'Alb',unit:'g/dL',ph:'4.0'},
     ],
     validate:(v)=>{
@@ -1164,7 +1164,7 @@ const CALCS = [
     },
     compute:(v)=>{
       const [age,bmi,ifg,ast,alt,plt,alb]=v;
-      const plt109=plt*10;
+      const plt109=plt;
       const nfs=-1.675+0.037*age+0.094*bmi+1.13*(ifg==='yes'?1:0)+0.99*(ast/alt)-0.013*plt109-0.66*alb;
       let risk,cls;
       if(nfs<-1.455){risk='advanced fibrosis低リスク';cls='ok';}
@@ -1218,6 +1218,7 @@ function parseLimitedNumber(raw){
 }
 function supportsLimitSelector(inp){
   if(!inp || inp.type==='select') return false;
+  if(inp.plateletUnit) return true;
   const u=String(inp.unit||'');
   // 検査室で測定限界（感度未満／上限超）が付き得る主な検査単位。
   // 身長・体重・年齢・投与量などの一般入力には表示しない。
@@ -1254,7 +1255,7 @@ function limitedInputNotice(c,metas){
   metas.forEach((m,i)=>{
     if(!m||(m.relation!=='lt'&&m.relation!=='gt')) return;
     const inp=c.inputs[i]; if(!inp||inp.type==='select') return;
-    const unit=inp.unit?' '+inp.unit:'';
+    const unit=inp.plateletUnit?' '+plateletUnitLabel(i):(inp.unit?' '+inp.unit:'');
     const kind=m.relation==='lt'?'測定感度未満':'測定上限超';
     items.push(inp.label+'：'+m.display.replace(/</g,'&lt;').replace(/>/g,'&gt;')+unit+'（'+kind+'）');
   });
@@ -1500,6 +1501,32 @@ function initCategorySelector(initialCalc){
   renderCategoryItems(cat);
 }
 
+// 血小板数：入力単位を選択し、計算時に ×10⁹/L に統一する。
+function plateletUnitLabel(i) {
+  var selector = document.getElementById('plt-unit-' + i);
+  return selector && selector.value === 'man' ? '万/μL' : '×10⁹/L';
+}
+function plateletUnitControl(i) {
+  return '<select id="plt-unit-' + i + '" aria-label="血小板数の単位" onchange="changePlateletUnit(' + i + ')" style="display:block;width:100%;margin:0 0 6px;padding:6px 8px;font-size:14px;border:1px solid #cbdedc;border-radius:6px;background:#fff;color:#1e293b;font-family:inherit;"><option value="si" selected>SI単位（×10⁹/L）</option><option value="man">万/μL（×10⁴/μL）</option></select>';
+}
+function changePlateletUnit(i) {
+  var el = document.getElementById('f' + i);
+  var rel = document.getElementById('rel' + i);
+  var selector = document.getElementById('plt-unit-' + i);
+  // 単位変更時に古い数値を別単位と誤認しないよう消去する。
+  el.value = '';
+  el.placeholder = selector.value === 'man' ? '例: 20.0' : '例: 200';
+  if (rel) rel.value = 'eq';
+  document.getElementById('plt-label-' + i).textContent = plateletUnitLabel(i);
+  updateLimitHint(i);
+  document.getElementById('res-card').classList.add('hidden');
+  document.getElementById('err-msg').style.display = 'none';
+}
+function plateletToSI(value, i) {
+  var selector = document.getElementById('plt-unit-' + i);
+  return selector && selector.value === 'man' ? value * 10 : value;
+}
+
 function renderForm(id){
   currentCalc = id;
   document.getElementById('res-card').classList.add('hidden');
@@ -1527,10 +1554,11 @@ function renderForm(id){
       const lim = supportsLimitSelector(inp);
       if(lim) hasLimitField = true;
       html += `<div class="field"><label>${inp.label}${req}</label>`
+            + (inp.plateletUnit ? plateletUnitControl(i) : '')
             + `<div class="inp-w${lim?' has-limit':''}">`
             + (lim ? `<select class="limit-rel" id="rel${i}" aria-label="${inp.label}の測定限界" onchange="updateLimitHint(${i})"><option value="eq">＝</option><option value="lt">＜</option><option value="gt">＞</option></select>` : '')
             + `<input type="text" class="lab-number" id="f${i}" inputmode="decimal" autocomplete="off" placeholder="例: ${inp.ph}" oninput="updateLimitHint(${i})">`
-            + `<span class="unit-lbl">${inp.unit||''}</span></div><div class="limit-hint" id="limit-hint-${i}"></div></div>`;
+            + `<span class="unit-lbl"${inp.plateletUnit?' id="plt-label-'+i+'"':''}>${inp.unit||''}</span></div><div class="limit-hint" id="limit-hint-${i}"></div></div>`;
     }
   });
   html += '</div>';
@@ -1589,7 +1617,7 @@ function runCalc(){
   const v = c.inputs.map((inp,i)=>{
     if(inp.type==='select'){ currentInputMeta[i]=null; return document.getElementById('f'+i).value; }
     const p=readLimitedField(i);
-    currentInputMeta[i]=p; return p.value;
+    currentInputMeta[i]=p; return inp.plateletUnit ? plateletToSI(p.value,i) : p.value;
   });
   const invalid=currentInputMeta.findIndex(m=>m&&(m.relation==='invalid'||(m.raw!==''&&!Number.isFinite(m.value))));
   const invalidLimit=HORMONE_TEST_IDS.has(c.id)?currentInputMeta.findIndex(m=>m&&m.relation==='lt'&&m.value<=0):-1;

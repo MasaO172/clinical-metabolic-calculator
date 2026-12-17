@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="糖尿病・代謝・内分泌領域の医療者向け臨床計算・判定支援ツール（22項目）。入力内容はブラウザ内で処理されます。">
+<meta name="description" content="糖尿病・代謝・内分泌領域の医療者向け臨床計算・判定支援ツール（29項目）。入力内容はブラウザ内で処理されます。">
 <meta name="theme-color" content="#164e52">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -175,6 +175,10 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
   .res-section-grid{grid-template-columns:1fr!important;}
   h1{font-size:1.6rem;}
 }
+.field,.selector-field,.res-box{min-width:0;overflow-wrap:break-word}
+#input-area select{max-width:100%}
+#input-area input[id^="bill-"]{width:100%;padding-right:5em}
+.interp{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -183,7 +187,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
 <header>
   <div class="badge">🩺 臨床計算ツール集</div>
   <h1>糖尿病・代謝 臨床計算ツール</h1>
-  <p class="subtitle">日常診療に使う22項目 ｜ HOMA2（非公式近似）対応</p>
+  <p class="subtitle">日常診療に使う29項目 ｜ HOMA2（非公式近似）対応</p>
 </header>
 
 <div class="copyright-box">
@@ -192,7 +196,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
   <div style="margin-top:.35rem;">本ツールは <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener noreferrer">Creative Commons 表示—非営利—改変禁止 4.0 国際（CC BY-NC-ND 4.0）</a> の下で提供します。<br>
   適切なクレジット表示を条件に、非営利目的で、内容を改変せずに複製・再配布できます。営利利用および改変したものの共有・配布には、<br>
   著作権者の許可が必要です。</div>
-  <div>選択22項目版 v2・2026年12月8日</div>
+  <div>選択29項目版 v3・2026年12月17日</div>
   <details class="usage-guide"><summary>端末別利用ガイド</summary><p>iPhone / iPad：Safariで公開ページを開き、共有 → ホーム画面に追加。<br>Android：Chromeのメニューからアプリをインストール、またはホーム画面に追加。<br>Mac / PC：ブラウザで利用できます。公開後に一度オンラインで読み込むとオフラインでも利用できます（外部の出典リンクは除く）。</p></details>
 </div>
 
@@ -232,7 +236,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
 <div class="notice">
   <strong>ご利用にあたって</strong><br>
   本ツールの計算結果は参考値です。診断・治療方針の決定は必ず医師の判断に基づいて行ってください。<br><br>
-  <strong>判定支援：</strong>SIADH・負荷試験・リスク分類は参考判定です。測定法、検査条件、薬剤、患者背景、最新の診療ガイドラインを確認してください。身体的ストレス時のステロイドカバーは患者背景・循環動態・施設プロトコルを優先してください。<br><br>
+  <strong>在宅自己注射の保険算定</strong>　令和8年度の参考試算です。最新の通知・施設基準・患者要件を確認してください。<br><br><strong>判定支援：</strong>SIADH・負荷試験・リスク分類は参考判定です。測定法、検査条件、薬剤、患者背景、最新の診療ガイドラインを確認してください。身体的ストレス時のステロイドカバーは患者背景・循環動態・施設プロトコルを優先してください。<br><br>
   HOMA2はOxford大学 DTU <strong>HOMA2 v2.2.4の検証データ</strong>（441点×3モード）を用いた<strong>非公式の近似実装</strong>です。格子点間は双三次補間（4x4近傍のCatmull-Romスプライン、オーバーシュート防止のクランプ付き）で算出するため、検証グリッド点以外ではOxford公式Calculatorと完全一致する保証はありません（補間誤差が生じ得ます）。研究・診療で厳密な値が必要な場合はOxford公式Calculatorを優先してください。<br>
   参考: Levy JC et al., Diabetes Care 1998;21:2191-92　
   <a href="https://www.dtu.ox.ac.uk/homacalculator/" target="_blank">公式サイト</a>
@@ -1296,10 +1300,12 @@ function hformat(x){
   if(x.lo===-Infinity||x.lo===0)return (x.oh?'&lt;':'≤')+f(x.hi);
   return (x.ol?'(':'[')+f(x.lo)+' ～ '+f(x.hi)+(x.oh?')':']');
 }
-const HORMONE_TEST_IDS=new Set(['ogtt75','glucagon-cpr','siadh']);
+const HORMONE_TEST_IDS=new Set(['dst05','dst1','dst8','captopril','ft3-ft4-ratio','avs-pa','ogtt75','glucagon-cpr','siadh']);
 function hormoneLimitResult(c,v){
   const has=currentInputMeta.some(m=>m&&(m.relation==='lt'||m.relation==='gt'));
   if(!has||!HORMONE_TEST_IDS.has(c.id))return null;
+  if(c.id==='captopril'||c.id==='avs-pa')return null;
+  if(c.id==='dst05'||c.id==='dst1'||c.id==='dst8')return additionalLimits(c,v);
   let text='判定保留（測定限界値を含む）', detail='測定限界を一点の実測値として代入すると誤判定の可能性があるため、確定的な判定・計算は表示しません。実測値または施設での個別評価が必要です。',rows=[];
   function result(j,t){text=j;detail=t;}
   const ge=(a,n)=>hge(a,hpoint(n)), gt=(a,n)=>hge(a,hpoint(n),false);
@@ -1359,6 +1365,10 @@ const CATEGORY_CONFIG = [
       [
         "ga-hba1c",
         "GAのHbA1c換算"
+      ],
+      [
+        "diabetes-home-billing",
+        "在宅自己注射の保険算定（SMBG・CGM・ポンプ）"
       ]
     ]
   },
@@ -1377,6 +1387,30 @@ const CATEGORY_CONFIG = [
       [
         "steroid-conversion",
         "ステロイド力価換算"
+      ],
+      [
+        "dst05",
+        "0.5 mgデキサメタゾン抑制試験"
+      ],
+      [
+        "dst1",
+        "1 mgデキサメタゾン抑制試験"
+      ],
+      [
+        "dst8",
+        "8 mgデキサメタゾン抑制試験"
+      ],
+      [
+        "captopril",
+        "カプトプリル負荷試験（原発性アルドステロン症）"
+      ],
+      [
+        "ft3-ft4-ratio",
+        "FT3/FT4比（Graves病 vs 無痛性甲状腺炎の参考鑑別）"
+      ],
+      [
+        "avs-pa",
+        "副腎静脈サンプリング（AVS）評価"
       ]
     ]
   },
@@ -1453,6 +1487,643 @@ const CATEGORY_CONFIG = [
     ]
   }
 ];
+
+function billingHide(el,yes){if(yes)el.classList.add('hidden');else el.classList.remove('hidden');}
+function renderDiabetesBillingForm(){
+  const area=document.getElementById('input-area');
+  document.getElementById('calc-desc').textContent='令和8年度（2026年）の診療報酬を基に、C101 在宅自己注射指導管理料、C101-3 在宅妊娠糖尿病患者指導管理料、C150 血糖自己測定器加算、C152 間歇注入シリンジポンプ加算、C152-2 持続血糖測定器加算を組み合わせて参考算定します。2型糖尿病一般ではC150の90回・120回区分は算定対象外として明確に警告します。妊娠中の糖尿病／妊娠糖尿病では、周産期合併症リスクが高くSMBGを必要とする所定要件を満たす場合に90回・120回区分も判定します。Libre 2／G7をC150-7で算定する場合、併用する通常SMBGはC150-7に包括されます。最終的な算定可否は最新通知・患者要件・施設基準を確認してください。';
+  area.innerHTML=`
+    <div class="fields">
+      <div class="field"><label>糖尿病の病型 <span class="req">*</span></label>
+        <select id="bill-type" onchange="updateDiabetesBillingUI()" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="t1">1型糖尿病</option>
+          <option value="t2" selected>2型糖尿病</option>
+          <option value="pancreatectomy">膵全摘後／膵性糖尿病（インスリン欠乏）</option>
+          <option value="pregnancy">妊娠中の糖尿病／妊娠糖尿病</option>
+          <option value="other">その他の糖尿病</option>
+        </select>
+      </div>
+      <div class="field"><label>自己注射薬 <span class="req">*</span></label>
+        <select id="bill-drug" onchange="updateDiabetesBillingUI()" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="insulin-daily">インスリン（1日1回以上）</option>
+          <option value="insulin-weekly">週1回インスリン（インスリン イコデク）</option>
+          <option value="glp1">GLP-1受容体作動薬</option>
+          <option value="tirzepatide">GIP/GLP-1受容体作動薬（チルゼパチド）</option>
+          <option value="insulin-combo">インスリン ＋ GLP-1/GIP-GLP-1（併用・配合を含む）</option>
+          <option value="insulin-pump">インスリンポンプ（CSII/SAPでインスリン持続注入）</option>
+          <option value="none-pregnancy">自己注射薬なし（妊娠糖尿病でSMBGのみ）</option>
+        </select>
+      </div>
+      <div class="field" id="bill-injection-wrap"><label>医師が指示した月間自己注射回数 <span class="req">*</span></label>
+        <div class="inp-w"><input type="number" id="bill-injections" inputmode="numeric" min="1" step="1" value="30"><span class="unit-lbl">回/月</span></div>
+        <div class="limit-hint">C101の「月27回以下／28回以上」の判定に用います。週1回製剤では通常4〜5回/月が目安ですが、実際の指示回数を入力してください。</div>
+      </div>
+      <div class="field"><label>血糖管理機器・治療法 <span class="req">*</span></label>
+        <select id="bill-device" onchange="updateDiabetesBillingUI()" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="smbg">SMBG（血糖自己測定）のみ</option>
+          <option value="libre2">FreeStyle Libre 2（C150-7）</option>
+          <option value="g7">Dexcom G7</option>
+          <option value="pump">インスリンポンプ（CSII、CGM非連動）</option>
+          <option value="sap">SAP/AID（ポンプ＋連動CGM）</option>
+          <option value="none">血糖測定器・ポンプ加算なし</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="bill-t1-incretin-warning" class="interp hi hidden" style="margin:.15rem 0 .9rem;">
+      <strong>⚠️ 1型糖尿病では注射薬を確認してください</strong><br>
+      GLP-1受容体作動薬およびGIP/GLP-1受容体作動薬は、<strong>1型糖尿病の糖尿病治療薬としては適応外</strong>です。この保険算定画面で1型糖尿病を選択している場合は、自己注射薬の選択をインスリン／インスリンポンプ等へ修正してください。<br>
+      <span style="font-size:.78rem">※肥満症など別の承認適応でGLP-1系薬剤を使用している場合でも、その薬剤を「1型糖尿病の自己注射薬」として本画面のC101/C150算定根拠には使用しません。</span>
+    </div>
+
+    <div id="bill-pregnancy-wrap" class="fields hidden">
+      <div class="field"><label>妊娠中のC150/C101-3対象要件 <span class="req">*</span></label>
+        <select id="bill-pregnancy-eligible" onchange="updateDiabetesBillingUI()" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="yes">周産期合併症リスクが高く、SMBGが必要：要件を満たす</option>
+          <option value="no">要件を満たさない／不明</option>
+        </select>
+        <div class="limit-hint">C150および非インスリン時のC101-3は、妊娠中の糖尿病／妊娠糖尿病で周産期合併症の危険性が高く、血糖自己測定を必要とする所定患者が対象です。施設で最新要件を確認してください。</div>
+      </div>
+    </div>
+
+    <div id="bill-g7-wrap" class="fields hidden">
+      <div class="field"><label>G7の算定区分 <span class="req">*</span></label>
+        <select id="bill-g7-route" onchange="updateDiabetesBillingUI()" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="c1507">C150-7：1,250点（一般のCGM/isCGM区分）</option>
+          <option value="c1522">C152-2：施設基準・患者要件を満たす（高い方）</option>
+        </select>
+      </div>
+      <div class="field" id="bill-g7-note"><label>施設での運用</label>
+        <div class="range-info" style="margin:0;">C152-2を選ぶ場合は、届出済み施設基準に加え、病型ごとの患者要件を満たすことが前提です。</div>
+      </div>
+    </div>
+
+    <div id="bill-sensor-wrap" class="fields hidden">
+      <div class="field"><label>C152-2 センサー個数 <span class="req">*</span></label>
+        <select id="bill-sensors" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="2">2個以下：1,320点</option>
+          <option value="4" selected>3個または4個：2,640点</option>
+          <option value="5">5個以上：3,300点</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="bill-pump-wrap" class="fields hidden">
+      <div class="field"><label>ポンプの種類 <span class="req">*</span></label>
+        <select id="bill-pump-type" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="program">プログラム付きシリンジポンプ</option>
+          <option value="other">その他のシリンジポンプ</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="bill-smbg-wrap" class="fields">
+      <div class="field"><label id="bill-smbg-label">月間SMBG測定回数 <span class="req">*</span></label>
+        <div class="inp-w"><input type="number" id="bill-smbg" inputmode="numeric" min="0" step="1" value="60"><span class="unit-lbl">回/月</span></div>
+        <div class="limit-hint" id="bill-smbg-help">20/30/40/60/90/120回以上の区分を判定します。</div>
+      </div>
+    </div>
+
+    <div id="bill-c1507-cost-wrap" class="hidden">
+      <div class="limit-guide" style="margin:.15rem 0 .85rem;"><strong>C150-7でLibre 2／G7を算定する場合：</strong>SMBGを併用して物品を交付しても、そのSMBGはC150-7の所定点数に含まれます。1型糖尿病で120回分を交付してもC150-6（120回以上）を追加したり、採算を理由にC150-6へ置き換えたりする前提では判定しません。</div>
+      <div class="fields">
+        <div class="field"><label>CGMセンサー交付個数（材料費試算・任意）</label>
+          <div class="inp-w"><input type="number" id="bill-cgm-count" inputmode="numeric" min="0" step="1" value="2"><span class="unit-lbl">個</span></div>
+        </div>
+        <div class="field"><label>センサー1個の院内実購入額（任意）</label>
+          <div class="inp-w"><input type="number" id="bill-cgm-unit-cost" inputmode="decimal" min="0" step="1" placeholder="例 6000"><span class="unit-lbl">円</span></div>
+        </div>
+        <div class="field"><label>SMBG試験紙1枚の院内実購入額（任意）</label>
+          <div class="inp-w"><input type="number" id="bill-strip-cost" inputmode="decimal" min="0" step="1" placeholder="例 70"><span class="unit-lbl">円</span></div>
+        </div>
+        <div class="field"><label>穿刺針1本の院内実購入額（任意）</label>
+          <div class="inp-w"><input type="number" id="bill-lancet-cost" inputmode="decimal" min="0" step="1" placeholder="例 15"><span class="unit-lbl">円</span></div>
+        </div>
+      </div>
+      <div class="limit-hint">購入額を入力した場合のみ、C150-7（1,250点＝12,500円相当）と材料費の単純差額を参考表示します。C101、薬剤料、診察料、人件費、物流費、消費税等は含めません。</div>
+    </div>
+
+    <div class="fields">
+      <div class="field"><label>C101 導入初期加算</label>
+        <select id="bill-intro" style="width:100%;padding:.62rem .8rem;font-size:.92rem;border:1.5px solid #cbdedc;border-radius:8px;background:#fff;font-family:inherit;">
+          <option value="none">なし</option>
+          <option value="initial">初回指導から3月以内：+580点</option>
+          <option value="change">処方内容変更後の対象月：+580点</option>
+        </select>
+      </div>
+    </div>
+    <div class="limit-guide"><strong>この画面で扱う主な項目：</strong>C101、C101-3、C150、C152、C152-2。注入器加算（C151）、注入器用注射針加算（C153）、薬剤料・診察料・検査料などは合計に含めません。<br><strong style="color:#b91c1c">2型糖尿病一般：</strong>SMBG 90回・120回区分は算定できません。90回/120回を選んだ場合は算定不可と表示し、SMBG回数区分として請求するなら60回以下への変更を促します。<br><strong>妊娠中の糖尿病／妊娠糖尿病：</strong>周産期合併症リスクが高くSMBGが必要な所定要件を満たす場合、90回・120回区分も対象です。<br><strong style="color:#b91c1c">1型糖尿病とGLP-1系薬剤：</strong>GLP-1受容体作動薬／GIP・GLP-1受容体作動薬は、1型糖尿病の糖尿病治療薬としては適応外です。選択された場合は算定を行わず、注射薬を確認するよう警告します。<br><strong>重要：</strong>C150-7（Libre 2／G7）を算定する場合、通常SMBGは所定点数に含まれ、別にC150-1〜6を算定しません。算定区分は医療機関の採算ではなく、実際に使用した機器・患者要件・施設基準に基づいて選択してください。</div>`;
+  updateDiabetesBillingUI();
+}
+
+function updateDiabetesBillingUI(){
+  const device=document.getElementById('bill-device');
+  if(!device) return;
+  const type=document.getElementById('bill-type').value;
+  const drug=document.getElementById('bill-drug').value;
+  // 「自己注射薬：インスリンポンプ」を選んだら、機器側も最低限CSIIへ合わせる。
+  if(drug==='insulin-pump' && device.value!=='pump' && device.value!=='sap') device.value='pump';
+  const d=device.value;
+  const g7=document.getElementById('bill-g7-wrap');
+  const route=document.getElementById('bill-g7-route');
+  const sensor=document.getElementById('bill-sensor-wrap');
+  const pump=document.getElementById('bill-pump-wrap');
+  const smbg=document.getElementById('bill-smbg-wrap');
+  const inj=document.getElementById('bill-injection-wrap');
+  const costWrap=document.getElementById('bill-c1507-cost-wrap');
+  const pregWrap=document.getElementById('bill-pregnancy-wrap');
+  const t1IncretinWarning=document.getElementById('bill-t1-incretin-warning');
+  const t1Incretin = type==='t1' && (drug==='glp1'||drug==='tirzepatide'||drug==='insulin-combo');
+  if(pregWrap) billingHide(pregWrap,type!=='pregnancy');
+  if(t1IncretinWarning) billingHide(t1IncretinWarning,!t1Incretin);
+  billingHide(g7,d!=='g7');
+  const highG7=d==='g7' && route && route.value==='c1522';
+  const c1507Mode=d==='libre2'||(d==='g7'&&!highG7);
+  billingHide(sensor,!(highG7||d==='sap'));
+  billingHide(pump,!(d==='pump'||d==='sap'));
+  const noInjection=drug==='none-pregnancy';
+  const pumpDrug=drug==='insulin-pump';
+  billingHide(inj,d==='pump'||d==='sap'||noInjection||pumpDrug);
+  billingHide(smbg,d==='none');
+  if(costWrap) billingHide(costWrap,!c1507Mode);
+  const label=document.getElementById('bill-smbg-label');
+  const help=document.getElementById('bill-smbg-help');
+  if(label){
+    if(c1507Mode) label.innerHTML='交付・併用するSMBG回数（C150-7に包括）';
+    else if(d==='pump'||d==='sap'||highG7) label.innerHTML='別途算定するSMBG回数（任意）';
+    else label.innerHTML='月間SMBG測定回数 <span class="req">*</span>';
+  }
+  if(help){
+    if(c1507Mode) help.textContent='実際に交付する回数を入力してください。点数はC150-7の1,250点のままで、C150-1〜6は追加しません。2型で90/120回分を交付する場合も、C150-5/6としては算定できません。';
+    else if(type==='t2') help.textContent='2型糖尿病一般は60回区分まで。90回・120回を入力すると「算定不可」と明確に警告します。';
+    else if(type==='pregnancy') help.textContent='所定の妊娠高リスク要件を満たす場合は90回・120回区分も判定できます。';
+    else if(d==='pump'||d==='sap'||highG7) help.textContent='C150も別途算定する場合に入力。0回ならC150を合計しません。';
+    else help.textContent='20/30/40/60/90/120回以上の区分を判定します。';
+  }
+  const cgmCount=document.getElementById('bill-cgm-count');
+  if(cgmCount && c1507Mode){
+    const desired=d==='g7'?3:2;
+    if(!cgmCount.dataset.userEdited || cgmCount.dataset.lastDevice!==d){ cgmCount.value=desired; }
+    cgmCount.dataset.lastDevice=d;
+    cgmCount.oninput=()=>{cgmCount.dataset.userEdited='1';};
+  }
+}
+
+function billingHasInsulin(drug){
+  return drug==='insulin-daily'||drug==='insulin-weekly'||drug==='insulin-combo'||drug==='insulin-pump';
+}
+function billingSensorPoints(v){
+  return v==='2'?1320:(v==='4'?2640:3300);
+}
+function billingC1507MaterialEstimate(smbgCount){
+  const cgmCountEl=document.getElementById('bill-cgm-count');
+  const sensorCostEl=document.getElementById('bill-cgm-unit-cost');
+  const stripCostEl=document.getElementById('bill-strip-cost');
+  const lancetCostEl=document.getElementById('bill-lancet-cost');
+  if(!cgmCountEl||!sensorCostEl||!stripCostEl||!lancetCostEl) return null;
+  const cgmCount=Number(cgmCountEl.value);
+  const sensorCost=Number(sensorCostEl.value);
+  const stripCost=Number(stripCostEl.value);
+  const lancetCost=Number(lancetCostEl.value);
+  const hasAny=[sensorCostEl.value,stripCostEl.value,lancetCostEl.value].some(v=>String(v).trim()!=='');
+  if(!hasAny) return null;
+  if([cgmCount,sensorCost,stripCost,lancetCost].some(v=>!isFinite(v)||v<0)) return {error:'材料費は0以上の数値で入力してください。'};
+  const material=cgmCount*sensorCost + Math.max(0,smbgCount||0)*(stripCost+lancetCost);
+  const revenue=1250*10;
+  return {cgmCount,sensorCost,stripCost,lancetCost,material,revenue,balance:revenue-material};
+}
+
+function billingSmbg(type,count,pregnancyEligible){
+  count=Number(count);
+  if(!isFinite(count)||count<20) return {points:0,label:'C150 血糖自己測定器加算：20回未満（加算なし）',warn:count>0?'月20回未満のためC150の回数区分に該当しません。':'',invalid:false};
+
+  if(type==='pregnancy' && pregnancyEligible!=='yes'){
+    return {points:0,label:'C150：算定要件を満たさない／未確認',warn:'【算定不可】妊娠中の糖尿病／妊娠糖尿病では、周産期合併症の危険性が高く、血糖自己測定を必要とする所定要件を満たすことが必要です。要件を確認してください。',invalid:true};
+  }
+  if(type==='t2' && count>=90){
+    return {points:0,label:'C150：90回・120回区分は算定不可',warn:`【算定不可】2型糖尿病一般ではC150-5（90回以上）・C150-6（120回以上）は算定できません。現在 ${Math.round(count)}回/月が選択されています。SMBG回数区分として請求する場合は60回以下へ変更してください。`,invalid:true};
+  }
+
+  const highEligible=(type==='t1'||type==='pancreatectomy'||(type==='pregnancy'&&pregnancyEligible==='yes'));
+  let points,label,warn='';
+  if(highEligible && count>=120){points=1490;label='C150-6 血糖自己測定器加算（月120回以上）';}
+  else if(highEligible && count>=90){points=1170;label='C150-5 血糖自己測定器加算（月90回以上）';}
+  else if(count>=60){
+    points=830;label='C150-4 血糖自己測定器加算（月60回以上）';
+    if(!highEligible&&count>=90) warn='この病型では90回/120回区分の対象要件を満たさないため、60回以上区分までの扱いです。';
+  }
+  else if(count>=40){points=580;label='C150-3 血糖自己測定器加算（月40回以上）';}
+  else if(count>=30){points=465;label='C150-2 血糖自己測定器加算（月30回以上）';}
+  else {points=350;label='C150-1 血糖自己測定器加算（月20回以上）';}
+  return {points,label,warn,invalid:false};
+}
+
+function calculateDiabetesBilling(){
+  const type=document.getElementById('bill-type').value;
+  const drug=document.getElementById('bill-drug').value;
+  const device=document.getElementById('bill-device').value;
+  const intro=document.getElementById('bill-intro').value;
+  const pregnancyEligible=document.getElementById('bill-pregnancy-eligible').value || 'no';
+  const hasInsulin=billingHasInsulin(drug);
+  const typeText={t1:'1型糖尿病',t2:'2型糖尿病',pancreatectomy:'膵全摘後／膵性糖尿病',pregnancy:'妊娠中の糖尿病／妊娠糖尿病',other:'その他の糖尿病'}[type];
+  const drugText={'insulin-daily':'インスリン（1日1回以上）','insulin-weekly':'週1回インスリン（イコデク）',glp1:'GLP-1受容体作動薬',tirzepatide:'GIP/GLP-1受容体作動薬（チルゼパチド）','insulin-combo':'インスリン＋インクレチン注射薬','insulin-pump':'インスリンポンプ','none-pregnancy':'自己注射薬なし（妊娠糖尿病でSMBGのみ）'}[drug];
+  const rows=[];
+  const warnings=[];
+  let total=0;
+
+  if(type==='t1' && (drug==='glp1'||drug==='tirzepatide'||drug==='insulin-combo')){
+    showErr('【適応外】1型糖尿病に対する糖尿病治療薬としてGLP-1受容体作動薬／GIP・GLP-1受容体作動薬は適応外です。自己注射薬の選択を確認し、インスリン／インスリンポンプ等の適切な項目へ変更してください。');
+    const warn=document.getElementById('bill-t1-incretin-warning');
+    if(warn){ warn.classList.remove('hidden'); warn.scrollIntoView(false); }
+    return;
+  }
+
+  // C101 / C101-3
+  if(drug==='none-pregnancy'){
+    if(type!=='pregnancy'){
+      showErr('「自己注射薬なし」は妊娠中の糖尿病／妊娠糖尿病でSMBGのみを行う場合の選択肢です。病型を確認してください。');return;
+    }
+    if(pregnancyEligible==='yes'){
+      rows.push({code:'C101-3-1',name:'在宅妊娠糖尿病患者指導管理料1',points:150,why:'非インスリン・所定の妊娠高リスク要件を満たしSMBGで指導管理'}); total+=150;
+    }else{
+      warnings.push('【算定不可】C101-3は、妊娠中の糖尿病／妊娠糖尿病で周産期合併症リスクが高く、SMBGを必要とする所定要件を満たす患者が対象です。');
+    }
+  }else if(device==='pump'||device==='sap'||drug==='insulin-pump'){
+    if(!hasInsulin){showErr('インスリンポンプ／SAPはインスリン治療を前提とします。自己注射薬をインスリンを含む選択肢に変更してください。');return;}
+    if(device!=='pump'&&device!=='sap'){showErr('自己注射薬で「インスリンポンプ」を選択した場合、血糖管理機器・治療法も「インスリンポンプ」または「SAP/AID」を選択してください。');return;}
+    rows.push({code:'C101-1',name:'在宅自己注射指導管理料（複雑な場合）',points:1230,why:'間歇注入シリンジポンプを使用'}); total+=1230;
+  }else{
+    const n=Number(document.getElementById('bill-injections').value);
+    if(!isFinite(n)||n<1){showErr('月間自己注射回数を1回以上で入力してください。');return;}
+    const p=n<=27?650:750;
+    rows.push({code:n<=27?'C101-2イ':'C101-2ロ',name:`在宅自己注射指導管理料（${n<=27?'月27回以下':'月28回以上'}）`,points:p,why:`指示注射回数 ${Math.round(n)}回/月`}); total+=p;
+    if(type==='pregnancy'&&hasInsulin) warnings.push('妊娠中でインスリン自己注射を行っている場合、本ツールではC101在宅自己注射指導管理料を計上し、C101-3を重複計上しません。');
+  }
+  if(intro!=='none' && drug!=='none-pregnancy'){
+    rows.push({code:'C101 注2/3',name:'導入初期加算',points:580,why:intro==='initial'?'初回指導から3月以内':'処方内容変更後の対象月'}); total+=580;
+  }
+
+  // Device / glucose monitoring
+  const smbgInput=document.getElementById('bill-smbg');
+  const smbgCount=smbgInput?Number(smbgInput.value):0;
+  if(device==='smbg'){
+    const sm=billingSmbg(type,smbgCount,pregnancyEligible);
+    if(sm.points){rows.push({code:'C150',name:sm.label.replace(/^C150[^ ]* /,''),points:sm.points,why:`SMBG ${Math.round(smbgCount)}回/月`}); total+=sm.points;}
+    else if(sm.invalid){rows.push({code:'C150',name:sm.label,points:0,why:`SMBG ${Math.round(smbgCount)}回/月：算定不可`});}
+    if(sm.warn)warnings.push(sm.warn);
+    if((drug==='glp1'||drug==='tirzepatide') && sm.points) warnings.push('GLP-1受容体作動薬／チルゼパチドの自己注射では、承認用法・用量に従い週1回以上自己注射している場合、C150はインスリン自己注射患者に準じて算定する取扱いです。');
+  }else if(device==='libre2'){
+    if(hasInsulin){
+      rows.push({code:'C150-7',name:'血糖自己測定器加算（間歇スキャン式持続血糖測定器）',points:1250,why:'FreeStyle Libre 2'});total+=1250;
+      warnings.push('C150-7ではLibre 2以外の通常SMBGに係る費用も所定点数に含まれ、C150-1〜6は別に算定しません。');
+      if(type==='t2'&&isFinite(smbgCount)&&smbgCount>=90) warnings.push('【算定注意】2型糖尿病一般ではC150-5/6（90回・120回）は算定できません。C150-7ではSMBGは包括されるため別算定はしません。SMBG回数区分として請求する場合は60回以下へ変更してください。');
+      if(isFinite(smbgCount)&&smbgCount>0){
+        warnings.push(`SMBG ${Math.round(smbgCount)}回分を交付・併用しても、C150-7は1,250点のままです。1型糖尿病で120回分を交付してもC150-6（1,490点）を追加したり、採算を理由にC150-6へ置き換えたりする前提では判定しません。`);
+      }
+    } else warnings.push('Libre 2のC150-7（1,250点）はインスリン自己注射（イコデク週1回を含む）を前提とするため、GLP-1/GIP-GLP-1単独ではこの区分を算定対象としていません。SMBGのC150回数区分を別途確認してください。');
+  }else if(device==='g7'){
+    const route=document.getElementById('bill-g7-route').value;
+    if(route==='c1507'){
+      if(hasInsulin){
+        rows.push({code:'C150-7',name:'血糖自己測定器加算（間歇スキャン式持続血糖測定器）',points:1250,why:'Dexcom G7をC150-7で算定'});total+=1250;
+        warnings.push('G7をC150-7で算定する場合、通常SMBG分はC150-7に含まれ、C150-1〜6を別に算定しません。');
+        if(type==='t2'&&isFinite(smbgCount)&&smbgCount>=90) warnings.push('【算定注意】2型糖尿病一般ではC150-5/6（90回・120回）は算定できません。G7をC150-7で算定する場合はSMBGは包括されます。SMBG回数区分として請求する場合は60回以下へ変更してください。');
+        if(isFinite(smbgCount)&&smbgCount>0){
+          warnings.push(`SMBG ${Math.round(smbgCount)}回分を交付・併用しても、C150-7は1,250点のままです。SMBG高頻度区分へ採算上の理由で切り替える前提では判定しません。`);
+        }
+      } else warnings.push('G7のC150-7（1,250点）はインスリン自己注射（イコデク週1回を含む）を前提とするため、GLP-1/GIP-GLP-1単独ではこの区分を算定対象としていません。');
+    }else{
+      if(!hasInsulin){showErr('G7をC152-2で算定する経路はインスリン治療を前提とする患者要件です。自己注射薬をインスリンを含む選択肢に変更してください。');return;}
+      const sv=document.getElementById('bill-sensors').value, sp=billingSensorPoints(sv);
+      const band=sv==='2'?'2個以下':(sv==='4'?'3個または4個':'5個以上');
+      rows.push({code:'C152-2（非連動）',name:`持続血糖測定器加算（${band}）`,points:sp,why:'Dexcom G7・C152-2ルート'}); total+=sp;
+      warnings.push('G7のC152-2ルートは「高い方を選べる」という意味ではなく、届出済み施設基準と患者要件を実際に満たす場合に限ります。');
+      if(type==='t2') warnings.push('2型糖尿病でポンプ非連動C152-2を算定する場合は、該当患者要件の確認に加え、直近の空腹時血清Cペプチド測定結果をレセプトに記載する取扱いです。');
+      if(isFinite(smbgCount)&&smbgCount>0){const sm=billingSmbg(type,smbgCount,pregnancyEligible);if(sm.points){rows.push({code:'C150',name:sm.label.replace(/^C150[^ ]* /,''),points:sm.points,why:`別途SMBG ${Math.round(smbgCount)}回/月`});total+=sm.points;}else if(sm.invalid){rows.push({code:'C150',name:sm.label,points:0,why:`SMBG ${Math.round(smbgCount)}回/月：算定不可`});}if(sm.warn)warnings.push(sm.warn);}
+    }
+  }else if(device==='pump'){
+    if(!hasInsulin){showErr('インスリンポンプはインスリン治療を前提とします。');return;}
+    const pt=document.getElementById('bill-pump-type').value;
+    const pp=pt==='program'?2500:1500;
+    rows.push({code:'C152',name:`間歇注入シリンジポンプ加算（${pt==='program'?'プログラム付き':'その他'}）`,points:pp,why:'CSII'});total+=pp;
+    if(isFinite(smbgCount)&&smbgCount>0){const sm=billingSmbg(type,smbgCount,pregnancyEligible);if(sm.points){rows.push({code:'C150',name:sm.label.replace(/^C150[^ ]* /,''),points:sm.points,why:`SMBG ${Math.round(smbgCount)}回/月`});total+=sm.points;}else if(sm.invalid){rows.push({code:'C150',name:sm.label,points:0,why:`SMBG ${Math.round(smbgCount)}回/月：算定不可`});}if(sm.warn)warnings.push(sm.warn);}
+  }else if(device==='sap'){
+    if(!hasInsulin){showErr('SAP/AIDはインスリン治療を前提とします。');return;}
+    const pt=document.getElementById('bill-pump-type').value;
+    const sv=document.getElementById('bill-sensors').value, sp=billingSensorPoints(sv);
+    const band=sv==='2'?'2個以下':(sv==='4'?'3個または4個':'5個以上');
+    rows.push({code:'C152-2（連動）',name:`持続血糖測定器加算（センサー ${band}）`,points:sp,why:'SAP/AID'});total+=sp;
+    const tp=pt==='program'?3230:2230;
+    rows.push({code:'C152-2 注2',name:`ポンプ＋トランスミッター加算（${pt==='program'?'プログラム付き':'その他'}）`,points:tp,why:'SAP/AID'});total+=tp;
+    warnings.push('SAP/AIDでC152-2のポンプ＋トランスミッター加算を算定する場合、C152（間歇注入シリンジポンプ加算）は重ねて算定しません。');
+    warnings.push('C152-2は施設基準の届出と患者要件を満たすことが必要です。');
+    if(isFinite(smbgCount)&&smbgCount>0){const sm=billingSmbg(type,smbgCount,pregnancyEligible);if(sm.points){rows.push({code:'C150',name:sm.label.replace(/^C150[^ ]* /,''),points:sm.points,why:`別途SMBG ${Math.round(smbgCount)}回/月`});total+=sm.points;}else if(sm.invalid){rows.push({code:'C150',name:sm.label,points:0,why:`SMBG ${Math.round(smbgCount)}回/月：算定不可`});}if(sm.warn)warnings.push(sm.warn);}
+  }
+
+  const c1507ModeForCost=(device==='libre2')||(device==='g7'&&document.getElementById('bill-g7-route')&&document.getElementById('bill-g7-route').value==='c1507');
+  let materialEstimate=null;
+  if(c1507ModeForCost && hasInsulin){
+    materialEstimate=billingC1507MaterialEstimate(smbgCount);
+    if(materialEstimate&&materialEstimate.error){showErr(materialEstimate.error);return;}
+    if(materialEstimate){
+      const bal=materialEstimate.balance;
+      const sign=bal>=0?'＋':'−';
+      warnings.push(`材料費試算：C150-7 1,250点＝12,500円相当に対し、入力したセンサー＋SMBG試験紙＋穿刺針の材料費は約${Math.round(materialEstimate.material).toLocaleString()}円、単純差額は${sign}${Math.abs(Math.round(bal)).toLocaleString()}円です。C101等の収入、人件費・物流費等は含まないため、これは血糖測定関連材料だけの参考値です。`);
+    }
+  }
+
+  if(type==='pregnancy'){
+    if(pregnancyEligible==='yes') warnings.push('妊娠中の糖尿病／妊娠糖尿病：C150の90回・120回区分は、周産期合併症の危険性が高くSMBGを必要とする所定患者であれば対象になります。');
+    else warnings.push('妊娠中の糖尿病／妊娠糖尿病：所定の高リスク要件が「満たさない／不明」のため、C150および非インスリン時のC101-3は算定対象としていません。');
+  }
+  if(drug==='insulin-weekly') warnings.push('インスリン イコデクは、承認用法・用量に従い週1回自己注射している場合、C150では「インスリン製剤を1日1回以上自己注射」に準じて扱われます。');
+  if(type==='other') warnings.push('「その他の糖尿病」は病態によりC150の高頻度区分やC152-2の患者要件が異なるため、実際の病名・要件を確認してください。');
+  warnings.push('この合計は選択したC101/C150/C152/C152-2のみです。診察料、薬剤料、検査料、C151/C153等は含みません。');
+  warnings.push('令和8年度（2026年）の点数・留意事項に基づく参考判定です。改定・疑義解釈・審査運用、施設届出を優先してください。');
+
+  const resultRows=rows.map(r=>({label:r.code,text:`${r.name}<br><span style="font-size:.74rem;color:#526770">${r.why}</span>`,unit:`${r.points.toLocaleString()} 点`,wide:true}));
+  resultRows.push({label:'対象項目合計',text:`${total.toLocaleString()} 点`,unit:'',wide:true});
+  const materialRows=materialEstimate ? [
+    {label:'C150-7相当額',text:'12,500 円',unit:'',wide:true},
+    {label:'入力材料費',text:`約 ${Math.round(materialEstimate.material).toLocaleString()} 円`,unit:'',wide:true},
+    {label:'材料費との単純差額',text:`${materialEstimate.balance>=0?'＋':'−'}${Math.abs(Math.round(materialEstimate.balance)).toLocaleString()} 円`,unit:'',wide:true}
+  ] : [];
+  const table=rows.length?`<div style="overflow-x:auto;margin-top:.8rem"><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr><th style="text-align:left;padding:.45rem;border-bottom:1px solid #cbdedc">区分</th><th style="text-align:left;padding:.45rem;border-bottom:1px solid #cbdedc">項目</th><th style="text-align:right;padding:.45rem;border-bottom:1px solid #cbdedc">点数</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="padding:.45rem;border-bottom:1px solid #cbdedc">${r.code}</td><td style="padding:.45rem;border-bottom:1px solid #cbdedc">${r.name}</td><td style="padding:.45rem;border-bottom:1px solid #cbdedc;text-align:right;font-weight:700">${r.points.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const html=`<strong>${typeText}／${drugText}</strong><br>選択条件から算定候補を整理しました。${table}<br><strong>注意事項</strong><br>${warnings.map(x=>'・'+x).join('<br>')}`;
+  const sections=[{title:'算定候補（令和8年度）',results:resultRows}];
+  if(materialRows.length) sections.push({title:'C150-7 材料費の参考試算',results:materialRows});
+  renderResult({sections,interpretation:{cls:warnings.some(x=>(x.indexOf('【算定不可】')>=0))?'hi':(warnings.some(x=>(x.indexOf('要件')>=0)||(x.indexOf('対象としていません')>=0)||(x.indexOf('包括')>=0)||(x.indexOf('【算定注意】')>=0))?'brd':'ok'),html}});
+}
+
+function hratio(a,b){
+  if(!a||!b||b.hi<=0)return null;
+  const lo=b.hi===Infinity?0:a.lo/b.hi;
+  const hi=b.lo===0?Infinity:a.hi/b.lo;
+  return {lo,hi,ol:lo>0&&(a.ol||b.oh),oh:hi===Infinity||a.oh||b.ol};
+}
+
+CALCS.push.apply(CALCS,[
+  {
+    id:'dst05', title:'0.5 mgデキサメタゾン抑制試験',
+    desc:'日本のCushing病診断アルゴリズムで用いられる0.5 mg一晩デキサメタゾン抑制試験の翌朝コルチゾールを参考判定します。3 μg/dL以上は軽症例を拾い上げるスクリーニング域、5 μg/dL以上はCushing病を支持する所見ですが、単独で確定診断はしません。',
+    inputs:[
+      {label:'翌朝コルチゾール',unit:'μg/dL',ph:'2.0'},
+      {label:'負荷前コルチゾール（任意）',unit:'μg/dL',ph:'15',optional:true},
+    ],
+    validate:(v)=>{
+      if(isNaN(v[0]) || v[0]<0) return '翌朝コルチゾールを0以上で入力してください。';
+      if(!isNaN(v[1]) && v[1]<0) return '負荷前コルチゾールを0以上で入力してください。'; return null;
+    },
+    compute:(v)=>{
+      const c=v[0]; let cls,judge;
+      if(c>=5){cls='hi';judge='5以上：Cushing病を支持する所見';}
+      else if(c>=3){cls='brd';judge='3〜5未満：軽症例のスクリーニング陽性域';}
+      else {cls='ok';judge='3未満：スクリーニング陽性域には該当せず';}
+      const res=[{label:'翌朝コルチゾール',value:c,decimals:2,unit:'μg/dL'},{label:'判定',text:judge,wide:true}];
+      if(!isNaN(v[1]) && v[1]>0) res.push({label:'前値からの抑制率',value:(1-c/v[1])*100,decimals:0,unit:'%'});
+      return {results:res,interpretation:{cls,html:`<strong>0.5 mg DST：${judge}</strong><br>この値だけでCushing病・サブクリニカルCushing病を確定せず、臨床所見、ACTH、日内変動、他の抑制/刺激試験、画像などを合わせて判断してください。CYP3A4誘導薬（リファンピシン、カルバマゼピン、フェニトイン等）ではデキサメタゾン濃度低下により偽陽性となり得ます。周期性Cushingや偽性Cushingも含め、他の検査と組み合わせてください。<br><strong>安全上：</strong>褐色細胞腫・パラガングリオーマが疑われる副腎腫瘍では、デキサメタゾン投与がクリーゼを誘発し得るため事前評価が必要です。`}};
+    }
+  },
+  {
+    id:'dst1', title:'1 mgデキサメタゾン抑制試験',
+    desc:'1 mg一晩デキサメタゾン抑制試験（通常23時頃内服、翌朝採血）のコルチゾールを判定します。1.8 μg/dLを超える場合は抑制不十分として高コルチゾール血症/自律性コルチゾール分泌をさらに評価します。',
+    inputs:[{label:'翌朝コルチゾール',unit:'μg/dL',ph:'1.5'}],
+    validate:(v)=> isNaN(v[0])||v[0]<0?'翌朝コルチゾールを0以上で入力してください。':null,
+    compute:(v)=>{
+      const c=v[0], suppressed=c<=1.8;
+      return {results:[{label:'翌朝コルチゾール',value:c,decimals:2,unit:'μg/dL'},{label:'1.8 μg/dL基準',text:suppressed?'抑制あり':'抑制不十分',wide:true}],interpretation:{cls:suppressed?'ok':'brd',html:`<strong>${suppressed?'✅ 抑制あり':'⚠️ 抑制不十分'}</strong><br>${suppressed?'1.8 μg/dL以下です。':'1.8 μg/dLを超えています。高コルチゾール血症または自律性コルチゾール分泌を念頭に追加評価が必要です。'}<br>経口エストロゲン、薬物相互作用、服薬不良、デキサメタゾン吸収/代謝差などで結果が変わります。副腎腫瘍で褐色細胞腫・パラガングリオーマが疑われる場合はデキサメタゾン投与前の評価が必要です。`}};
+    }
+  },
+  {
+    id:'dst8', title:'8 mgデキサメタゾン抑制試験',
+    desc:'ACTH依存性Cushing症候群で、8 mg一晩デキサメタゾン抑制試験の前後コルチゾールから抑制率を計算します。日本の基準では50%以上の抑制がCushing病（下垂体性）を支持します。',
+    inputs:[{label:'負荷前コルチゾール',unit:'μg/dL',ph:'20'},{label:'翌朝コルチゾール',unit:'μg/dL',ph:'8'}],
+    validate:(v)=>!Number.isFinite(v[0])||v[0]<=0||!Number.isFinite(v[1])||v[1]<0?'前値は正、翌朝値は0以上で入力してください。':null,
+    compute:(v)=>{
+      const sup=(1-v[1]/v[0])*100, pit=sup>=50;
+      return {results:[{label:'負荷前',value:v[0],decimals:2,unit:'μg/dL'},{label:'翌朝',value:v[1],decimals:2,unit:'μg/dL'},{label:'抑制率',value:sup,decimals:1,unit:'%'}],interpretation:{cls:pit?'ok':'brd',html:`<strong>${pit?'✅ Cushing病を支持':'⚠️ 50%未満：下垂体性を支持しない'}</strong><br>コルチゾール抑制率 ${sup.toFixed(1)}%。${pit?'50%以上の抑制で、ACTH依存性Cushing症候群において下垂体性（Cushing病）を支持します。':'50%未満です。異所性ACTH症候群を含む鑑別が必要ですが、Cushing病でも重症高コルチゾール血症やmacroadenomaでは抑制されないことがあります。'}<br>8 mg DST単独で局在診断は確定せず、CRH/DDAVP試験、MRI、必要時IPSS等と総合します。褐色細胞腫・パラガングリオーマが疑われる場合はデキサメタゾン投与によるクリーゼに注意してください。`}};
+    }
+  },
+  {
+    id:'captopril', title:'カプトプリル負荷試験（原発性アルドステロン症）',
+    desc:'カプトプリル負荷前、60分、90分のPACとPRAまたはARCからARRを計算し、日本内分泌学会 原発性アルドステロン症診療ガイドライン2021のCLEIA基準で判定します。PRAではARR≥200、ARCではARR≥40が陽性、各々100〜200／20〜40は暫定陽性（境界域）です。レニン等が測定感度未満・測定上限超の場合は、スマートフォンでは数値欄左の＜／＞を選択して入力できます。PCでは <0.2、15<、>15 の直接入力にも対応します。',
+    inputs:[
+      {label:'レニン測定法',type:'select',options:[{value:'pra',label:'PRA（ng/mL/h）'},{value:'arc',label:'ARC（pg/mL）'}]},
+      {label:'PAC 0分（CLEIA）',unit:'pg/mL',ph:'100'},
+      {label:'レニン 0分',unit:'PRA/ARC',ph:'0.5'},
+      {label:'PAC 60分',unit:'pg/mL',ph:'80',optional:true},
+      {label:'レニン 60分',unit:'PRA/ARC',ph:'0.8',optional:true},
+      {label:'PAC 90分',unit:'pg/mL',ph:'70',optional:true},
+      {label:'レニン 90分',unit:'PRA/ARC',ph:'1.0',optional:true},
+    ],
+    validate:(v)=>{
+      if([v[1],v[2]].some(x=>isNaN(x)||x<=0)) return '0分のPACとレニンを正の値で入力してください。';
+      const p60=!isNaN(v[3]),r60=!isNaN(v[4]),p90=!isNaN(v[5]),r90=!isNaN(v[6]);
+      if(p60!==r60) return '60分はPACとレニンを両方入力してください。';
+      if(p90!==r90) return '90分はPACとレニンを両方入力してください。';
+      if(!p60&&!p90) return '60分または90分のPAC・レニンを入力してください。';
+      if(v.slice(3,7).some(x=>!isNaN(x)&&x<=0)) return 'PAC・レニンは正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const type=v[0], pos=type==='pra'?200:40, border=type==='pra'?100:20, denom=type==='pra'?'PRA':'ARC';
+      const rows=[], judgments=[];
+      function addArr(label,pacIdx,reninIdx,judgeLabel,includeOverall){
+        const range=hratio(hv(v,pacIdx),hv(v,reninIdx));
+        const iv={text:hformat(range)};
+        const p=hge(range,hpoint(pos)), b=hge(range,hpoint(border));
+        const j=p===true?{level:2,label:'陽性'}:b===false?{level:0,label:'陰性域'}:p===false&&b===true?{level:1,label:'暫定陽性（境界域）'}:{level:3,label:'判定保留（測定限界値を含む）'};
+        rows.push({label:'ARR '+label,text:iv.text,unit:`PAC/${denom}`});
+        if(judgeLabel) rows.push({label:judgeLabel,text:j.label});
+        if(includeOverall) judgments.push(j);
+      }
+      addArr('0分',1,2,null,false);
+      if(!isNaN(v[3])) addArr('60分',3,4,'60分判定',true);
+      if(!isNaN(v[5])) addArr('90分',5,6,'90分判定',true);
+      let overall='陰性域',cls='ok';
+      if(judgments.some(j=>j.level===2)){overall='陽性';cls='hi';}
+      else if(judgments.some(j=>j.level===3)){overall='判定保留（測定限界値を含む）';cls='brd';}
+      else if(judgments.some(j=>j.level===1)){overall='暫定陽性（境界域）';cls='brd';}
+      return {sections:[
+        {title:'カプトプリル負荷後ARR',results:rows},
+        {title:'総合判定',results:[
+          {label:'CCT判定',text:overall,wide:true},
+          {label:'使用基準',text:type==='pra'?'ARR ≥200陽性／100〜200境界':'ARR ≥40陽性／20〜40境界',wide:true}
+        ]}
+      ],interpretation:{cls,html:`<strong>${overall}</strong><br>日本内分泌学会2021のCLEIAによるカプトプリル負荷試験基準を使用しています。60分または90分のARRで判定します。CCTではPACの絶対値は新基準の必須条件ではありません。<br>レニンが &lt;0.2 のような測定感度未満の場合、ARRは一点値ではなく「&gt;○○」として扱います。その下限だけで陽性基準を超える場合は陽性と判定し、基準をまたぐ可能性がある場合は判定保留とします。<br>降圧薬、低K血症、腎機能、採血条件などがPAC/レニンに影響します。ACE阻害薬による低血圧やまれな血管浮腫にも注意し、検査環境と患者背景を含めて最終判断してください。`}};
+    }
+  },
+  {
+    id:'ft3-ft4-ratio', title:'FT3/FT4比（Graves病 vs 無痛性甲状腺炎の参考鑑別）',
+    desc:'未治療の甲状腺中毒症でFT3（pg/mL）とFT4（ng/dL）の比を計算し、Graves病（Basedow病）と破壊性甲状腺炎、とくに無痛性甲状腺炎の参考鑑別に用います。FT3/FT4比には両疾患の重なりが大きく、TRAb・甲状腺血流・放射性ヨウ素/99mTc摂取率などを優先して総合判断してください。',
+    inputs:[
+      {label:'FT3',unit:'pg/mL',ph:'8.0'},
+      {label:'FT4',unit:'ng/dL',ph:'2.5'},
+      {label:'TSH（任意）',unit:'μIU/mL',ph:'0.01',optional:true},
+      {label:'TRAb（任意）',unit:'施設単位',ph:'3.0',optional:true},
+      {label:'TRAb施設上限（任意）',unit:'同単位',ph:'2.0',optional:true},
+    ],
+    validate:(v)=>{
+      const [ft3,ft4,tsh,trab,trabUln]=v;
+      if(isNaN(ft3)||isNaN(ft4)) return 'FT3とFT4を入力してください。';
+      if(ft3<=0||ft4<=0) return 'FT3とFT4は正の値を入力してください。';
+      if(!isNaN(tsh)&&tsh<0) return 'TSHは0以上の値を入力してください。';
+      if(!isNaN(trab)&&trab<0) return 'TRAbは0以上の値を入力してください。';
+      if(!isNaN(trabUln)&&trabUln<=0) return 'TRAb施設上限は正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const [ft3,ft4,tsh,trab,trabUlnIn]=v;
+      const ratio=ft3/ft4;
+      const trabUln=!isNaN(trabUlnIn)?trabUlnIn:2.0;
+      let label,cls,comment;
+      if(ratio>3.63){
+        label='Graves病を強く支持する比（参考）'; cls='hi';
+        comment='FT3/FT4比 >3.63 は、ある後ろ向き研究でGraves病に対する特異度99.3%の高特異度カットオフでした。感度は低いため、これ未満でもGraves病は否定できません。';
+      } else if(ratio>2.96){
+        label='Graves病寄り（参考）'; cls='brd';
+        comment='FT3/FT4比 >2.96 は、Graves病と破壊性甲状腺炎を鑑別した研究のROC最適カットオフ（感度71.7%、特異度88.6%）に相当します。';
+      } else {
+        label='破壊性甲状腺炎寄り（参考）'; cls='brd';
+        comment='FT3/FT4比 ≤2.96 は無痛性甲状腺炎などの破壊性甲状腺炎側に傾く所見ですが、Graves病との重なりがあるため除外診断には使えません。';
+      }
+      const highFt4 = ft4>3.9;
+      let japanNote = highFt4
+        ? '日本のGraves病/無痛性甲状腺炎の検討では、FT4が高いほどFT3/FT4比の鑑別性能が改善し、FT4 >3.9 ng/dL、とくに >5.4 ng/dLで有用性が高まりました。'
+        : '日本の検討ではFT4が低い範囲ではFT3/FT4比の重なりが大きく、単独での鑑別力は限定的でした。';
+      let trabText='TRAb未入力';
+      if(!isNaN(trab)) trabText = trab>trabUln ? `TRAb陽性（>${trabUln}）：Graves病を強く支持` : `TRAb陰性/基準内（≤${trabUln}）：Graves病を完全には否定できない`;
+      const next = ['TRAb/TSAb','甲状腺超音波（血流：Graves病では増加しやすい）','必要時に放射性ヨウ素または99mTc摂取率/シンチグラフィ'];
+      if(!isNaN(tsh)&&tsh>=0.1) next.unshift('TSHが十分抑制されているか再確認（甲状腺中毒症としての前提を確認）');
+      return {
+        sections:[
+          {title:'🧪 計算結果',results:[
+            {label:'FT3/FT4比',value:ratio,decimals:2,unit:'(pg/mL)/(ng/dL)'},
+            {label:'参考判定',text:label,wide:true},
+            {label:'TRAb',text:trabText,wide:true},
+          ]},
+          {title:'🔎 次に確認したい所見',results:[
+            {label:'追加評価',text:next.join(' ／ '),wide:true}
+          ]}
+        ],
+        interpretation:{cls,html:`<strong>${label}</strong><br>${comment}<br>${japanNote}<br><br><strong>重要：</strong>FT3/FT4比は補助指標です。抗甲状腺薬開始前の未治療甲状腺中毒症での研究に基づくため、治療後、ヨウ素負荷、アミオダロン、重症非甲状腺疾患、妊娠などでは解釈が変わります。TRAb、血流、摂取率を合わせて診断してください。`}
+      };
+    }
+  },
+  {
+    id:'avs-pa', title:'副腎静脈サンプリング（AVS）評価',
+    desc:'ACTH負荷前・負荷後を切り替えて、左右別にカテーテル挿入成功（コルチゾール絶対値またはSI）、アルドステロン過剰分泌（PAC絶対値）、A/C、Lateralized ratio（LR）、Contralateral ratio（CR）を評価します。添付資料 p.390（虎の門病院の判定基準）を参考に実装。PACはpg/mLで入力（1 ng/dL = 10 pg/mL）。負荷前後の値を混在させないでください。',
+    inputs:[
+      {label:'採血時点（ACTH負荷）',type:'select',options:[{value:'yes',label:'負荷後'},{value:'no',label:'負荷前／負荷なし'}]},
+      {label:'右副腎静脈 PAC',unit:'pg/mL',ph:'24000'},
+      {label:'右副腎静脈 Cortisol',unit:'μg/dL',ph:'600'},
+      {label:'左副腎静脈 PAC',unit:'pg/mL',ph:'1000'},
+      {label:'左副腎静脈 Cortisol',unit:'μg/dL',ph:'500'},
+      {label:'IVC/末梢 PAC',unit:'pg/mL',ph:'100'},
+      {label:'IVC/末梢 Cortisol',unit:'μg/dL',ph:'15'},
+      {label:'自律性コルチゾール分泌（SCS/MACS等）',type:'select',options:[{value:'unknown',label:'未確認／不明'},{value:'no',label:'なし'},{value:'yes',label:'あり／疑いあり'}]},
+    ],
+    validate:(v)=>{
+      const vals=v.slice(1,7);
+      if(vals.some(x=>!Number.isFinite(x))) return '左右副腎静脈およびIVC/末梢のPAC・Cortisolを入力してください。';
+      if(vals.some(x=>x<=0)) return 'PAC・Cortisol（測定限界値を含む）は正の値を入力してください。';
+      return null;
+    },
+    compute:(v)=>{
+      const post=v[0]==='yes', phase=post?'ACTH負荷後':'ACTH負荷前／負荷なし';
+      const ccut=post?200:30, sicut=post?5:2, acut=post?14000:2000;
+      const [rA,rC,lA,lC,iA,iC]=[1,2,3,4,5,6].map(i=>hv(v,i));
+      const ge=(x,n)=>hge(x,hpoint(n)), gt=(x,n)=>hge(x,hpoint(n),false);
+      const lt=(x,n)=>{const q=ge(x,n);return q===null?null:!q;};
+      const or=(a,b)=>a===true||b===true?true:a===false&&b===false?false:null;
+      const status=(x,yes,no)=>x===true?yes:x===false?no:'判定保留（測定限界）';
+      const siR=hratio(rC,iC),siL=hratio(lC,iC);
+      const acR=hratio(rA,rC),acL=hratio(lA,lC),acI=hratio(iA,iC);
+      const absR=ge(rC,ccut),absL=ge(lC,ccut),sR=ge(siR,sicut),sL=ge(siL,sicut);
+      const okR=or(absR,sR),okL=or(absL,sL);
+      const overR=ge(rA,acut),overL=ge(lA,acut);
+      const both=okR===true&&okL===true;
+      const siBoth=sR===true&&sL===true;
+      const raw=(i)=>hraw(v,i);
+      const nrow=(label,x,unit='')=>({label,text:hformat(x),unit});
+      const trow=(label,text,unit='')=>({label,text,unit,wide:true});
+      const success=(x)=>status(x,'挿入成功（資料基準）','挿入成功基準を満たさない');
+      const excess=(x,ok)=>ok===true?status(x,'過剰分泌あり（資料基準）','過剰分泌基準に非該当'):'判定保留（選択的採血未確認）';
+      const criterion=(a,b)=>'C絶対値：'+status(a,'基準以上','基準未満')+'／SI：'+status(b,'基準以上','基準未満');
+      // 測定限界がある場合も、比の可能な範囲を用いて判定する。
+      const rightHigh=hge(acR,acL,false)===true,leftHigh=hge(acL,acR,false)===true;
+      const exactTie=acR.lo===acR.hi&&acL.lo===acL.hi&&acR.lo===acL.lo;
+      const dominant=rightHigh?'右副腎':leftHigh?'左副腎':exactTie?'左右同値':'判定保留（測定限界）';
+      let lr,cr;
+      if(rightHigh||leftHigh){lr=hratio(rightHigh?acR:acL,rightHigh?acL:acR);cr=hratio(rightHigh?acL:acR,acI);}
+      else if(exactTie){lr=hpoint(1);cr=hratio(acR,acI);}
+      else {
+        const rl=hratio(acR,acL),ll=hratio(acL,acR);
+        lr={lo:1,hi:Math.max(rl?rl.hi:Infinity,ll?ll.hi:Infinity),ol:false,oh:false};
+        const low={lo:Math.min(acR.lo,acL.lo),hi:Math.min(acR.hi,acL.hi),ol:false,oh:false};
+        cr=hratio(low,acI);
+      }
+      const lr4=gt(lr,4),lr2=ge(lr,2),cr1=lt(cr,1);
+      let decision='判定保留',cls='brd',detail='';
+      const strict=lr4===true&&cr1===true?true:lr4===false||cr1===false?false:null;
+      if(!both){
+        decision='局在判定保留（両側の選択的採血未確認）';
+        detail='LR・CRは参考計算です。カテーテル位置、採血条件、必要に応じ再検査を確認してください。';
+        if((okR===true&&okL===false)||(okL===true&&okR===false)){
+          detail+=' 片側のみ成功：'+(okR===true?'右':'左')+' A/C ÷ IVC A/C = '+hformat(hratio(okR===true?acR:acL,acI))+'（参考値、患側確定には用いない）。';
+        }
+      }else if(v[7]==='yes'){
+        decision='局在判定保留（自律性コルチゾール分泌あり／疑い）';
+        detail='コルチゾールによる補正が偏るため、PAC絶対値・左右差・画像などで総合評価してください。';
+      }else if(!post){
+        decision='負荷前の参考評価：'+(rightHigh||leftHigh?dominant+'のA/Cが高値':dominant);
+        detail='添付資料のLR＞4かつCR＜1はACTH負荷後の基準です。負荷前の局在は施設基準と負荷後所見を含め総合評価してください。';
+      }else if(lr4===true&&(rightHigh||leftHigh)){
+        if(cr1===true){decision='片側性を支持：'+dominant+'（患側候補）';cls='hi';detail='LR＞4かつCR＜1：添付資料の厳密な局在基準を満たします。';}
+        else if(cr1===false){decision='片側性を示唆：'+dominant+'（LR基準、対側抑制なし）';detail='LR＞4ですがCR＜1を満たさないため、添付資料の厳密な基準には非該当。総合評価が必要です。';}
+        else{decision='片側性を示唆：'+dominant+'（CR判定保留）';detail='LR＞4ですが測定限界により対側抑制を確定できません。';}
+      }else if(lr4===false&&lr2===true){
+        decision='境界域（LR 2〜4）'+(rightHigh||leftHigh?'：'+dominant+'優位（参考）':'');detail='CR、PAC絶対値、低K、CT所見、負荷前後の結果等から総合評価してください。';
+      }else if(lr2===false){
+        decision='明らかな片側性を示さない（LR＜2）';cls='ok';detail='両側性の確定ではありません。PAC絶対値等と合わせて解釈してください。';
+      }else{decision='局在判定保留（測定限界／左右差不確定）';detail='測定限界を考慮すると基準または優位側が確定しません。';}
+      if(post&&both&&!siBoth){
+        decision+='［SI基準の確認が必要］';cls='brd';
+        detail+=' 資料のコルチゾール絶対値またはSIの基準では両側成功ですが、日本内分泌学会2021の負荷後SI≧5が両側で確認できていません。局在は参考所見に留めてください。';
+      }
+      const overSummary=both&&overR===true&&overL===true?'両側がPAC過剰分泌基準に該当：IHA・両側APA等を考慮。ただしPAC絶対値のみで両側性を確定しないでください。':both&&overR!==null&&overL!==null?(overR?'右のみ':overL?'左のみ':'両側とも')+(overR||overL?'PAC過剰分泌基準に該当。':'PAC過剰分泌基準に非該当。'):'PAC過剰分泌の左右評価には測定範囲と採血成功を確認してください。';
+      const strictLabel=!post?'負荷後の基準（適用外）':!both||v[7]==='yes'?'判定保留':status(strict,'基準を満たす','基準を満たさない');
+      return {sections:[
+        {title:'評価条件：'+phase,results:[trow('カテーテル挿入成功基準','C ≥ '+ccut+' μg/dL または SI ≥ '+sicut.toFixed(1)),trow('PAC過剰分泌基準','≥ '+acut.toLocaleString('ja-JP')+' pg/mL（'+acut/10+' ng/dL）')]},
+        {title:'右副腎静脈',results:[nrow('右 Selectivity index（SI）',siR),trow('右コルチゾール',raw(2),'μg/dL'),trow('右カテーテル挿入',success(okR)),trow('右の判定根拠',criterion(absR,sR)),trow('右PAC',raw(1),'pg/mL'),trow('右アルドステロン過剰分泌',excess(overR,okR))]},
+        {title:'左副腎静脈',results:[nrow('左 Selectivity index（SI）',siL),trow('左コルチゾール',raw(4),'μg/dL'),trow('左カテーテル挿入',success(okL)),trow('左の判定根拠',criterion(absL,sL)),trow('左PAC',raw(3),'pg/mL'),trow('左アルドステロン過剰分泌',excess(overL,okL))]},
+        {title:'左右差・局在評価',results:[nrow('右 A/C',acR,'pg/mL ÷ μg/dL'),nrow('左 A/C',acL,'pg/mL ÷ μg/dL'),nrow('IVC/末梢 A/C',acI,'pg/mL ÷ μg/dL'),nrow('Lateralized ratio（LR）',lr),nrow('Contralateral ratio（CR）',cr),trow('A/C高値側（数値上）',dominant),trow('厳密な局在基準（LR＞4 かつ CR＜1）',strictLabel),trow('総合判定',decision)]}
+      ],interpretation:{cls,html:`<strong>${decision}</strong><br>${detail}<br><br>${overSummary}<br><br><strong>判定基準の出典：</strong>添付資料 p.390（虎の門病院の施設基準）。PAC絶対値は旧来の基準で測定法（RIA/CLEIA等）による差を考慮してください。<br>日本内分泌学会「原発性アルドステロン症診療ガイドライン2021」ではACTH負荷後SI≥5、LR＞4を推奨し、厳密な局在判定にはCR＜1を追加します。<br><span style="font-size:.78rem">左右のA/C高値側は数値上の比較であり、採血不成功時やコルチゾール同時産生時には患側を意味しません。SCS/MACSの合併、測定法、画像、低K、臨床所見を含めて判断し、本ツール単独で手術側を決定しないでください。</span>`}};
+    }
+  },
+]);
+function additionalLimits(c,v){
+  let text='判定保留（測定限界値を含む）', detail='測定限界を一点の実測値として代入すると誤判定の可能性があるため、確定的な判定・計算は表示しません。実測値または施設での個別評価が必要です。',rows=[];
+  function result(j,t){text=j;detail=t;}
+  const ge=(a,n)=>hge(a,hpoint(n)), gt=(a,n)=>hge(a,hpoint(n),false);
+  const value=(i)=>hv(v,i);
+  if(c.id==='dst05'){
+    const a=value(0), hi=ge(a,5), mid=ge(a,3);
+    rows.push({label:'翌朝コルチゾール',text:hraw(v,0),unit:'μg/dL'});
+    if(hi===true)result('5以上：Cushing病を疑う','国内0.5 mg DSTの参考基準に該当。単独では診断不可。');
+    else if(hi===false&&mid===true)result('3以上5未満：軽症例を疑う','国内0.5 mg DSTの参考基準。追加評価が必要。');
+    else if(mid===false)result('3未満：スクリーニング陽性域に該当せず','周期性や薬剤等に注意。');
+  }else if(c.id==='dst1'){
+    const a=value(0), hit=gt(a,1.8);rows.push({label:'翌朝コルチゾール',text:hraw(v,0),unit:'μg/dL'});
+    if(hit!==null)result(hit?'抑制不十分（1.8超）':'抑制あり（1.8以下）','ESE 2023の1 mg DST基準。副腎性SCSの国内診断は他所見も合わせて評価。');
+  }else if(c.id==='dst8'||c.id==='ddavp-cushing'){
+    const r=hratio(value(1),value(0)), dst=c.id==='dst8';
+    rows.push({label:dst?'翌朝 / 前値':'ACTH頂値 / 前値',text:hformat(r),unit:'倍'});
+    const hit=dst?gt(r,.5):ge(r,1.5);
+    if(hit!==null)result((dst?!hit:hit)?'Cushing病を支持する反応':'Cushing病の支持反応なし（除外不可）',dst?'50%以上抑制を支持所見とする。単独で局在確定不可。':'ACTH 1.5倍以上を支持所見とする。検査目的のDDAVPは保険適用外。');
+  }
+  return {results:[{label:'判定',text,wide:true}].concat(rows),interpretation:{cls:'brd',html:'<strong>'+text+'</strong><br>'+detail}};
+}
 
 function getCategoryByCalc(id){
   return CATEGORY_CONFIG.find(cat=>cat.items.some(item=>item[0]===id));
@@ -1532,6 +2203,7 @@ function renderForm(id){
   document.getElementById('res-card').classList.add('hidden');
   document.getElementById('err-msg').style.display='none';
   const area = document.getElementById('input-area');
+    if(id==='diabetes-home-billing'){renderDiabetesBillingForm();return;}
 
   if(id==='homa2'){
     document.getElementById('calc-desc').textContent = 'Oxford大学 DTU HOMA2 v2.2.4 検証データに基づく双三次補間計算です。インスリン抵抗性・β細胞機能を評価します。';
@@ -1611,6 +2283,7 @@ function renderResult(out){
 }
 
 function runCalc(){
+    if(currentCalc==='diabetes-home-billing'){document.getElementById('res-card').classList.add('hidden');calculateDiabetesBilling();return;}
   if(currentCalc==='homa2'){ calculateHoma2(); return; }
   const c = CALCS.find(x=>x.id===currentCalc);
   currentInputMeta = [];
@@ -1624,7 +2297,7 @@ function runCalc(){
   const errMsg=invalid>=0?c.inputs[invalid].label+'：正しい数値を入力してください。':invalidLimit>=0?c.inputs[invalidLimit].label+'：測定下限は正の数値で入力してください。':c.validate(v);
   if(errMsg){ document.getElementById('res-card').classList.add('hidden'); showErr(errMsg); return; }
   const out=hormoneLimitResult(c,v)||c.compute(v);
-  const refs={'siadh':['指定難病72：SIADH','https://www.nanbyou.or.jp/entry/3989']};
+  const refs={'dst05':['指定難病75：Cushing病','https://www.nanbyou.or.jp/entry/238'],'dst1':['ESE 2023 副腎偶発腫ガイドライン','https://doi.org/10.1093/ejendo/lvad066'],'dst8':['指定難病75：Cushing病','https://www.nanbyou.or.jp/entry/238'],'captopril':['日本内分泌学会：PA診療ガイドライン2021','https://www.jstage.jst.go.jp/article/endocrine/97/S.October/97_1/_article/-char/ja'],'avs-pa':['日本内分泌学会：PA診療ガイドライン2021','https://www.jstage.jst.go.jp/article/endocrine/97/S.October/97_1/_pdf'],'siadh':['指定難病72：SIADH','https://www.nanbyou.or.jp/entry/3989']};
   if(refs[c.id]&&out.interpretation){const [label,url]=refs[c.id];out.interpretation.html+='<br><span style="font-size:.78rem">出典：<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a></span>';}
   renderResult(appendLimitedNotice(out,c,currentInputMeta));
 }
@@ -1835,7 +2508,15 @@ function calculateHoma2() {
   document.getElementById('res-card').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-// 初期表示
+function clearBillingResult(){
+ if(currentCalc==='diabetes-home-billing'){
+ document.getElementById('res-card').classList.add('hidden');
+ document.getElementById('err-msg').style.display='none';
+ }
+}
+document.getElementById('input-area').addEventListener('input',clearBillingResult);
+document.getElementById('input-area').addEventListener('change',clearBillingResult);
+
 initCategorySelector('homa-beta');
 renderForm('homa-beta');
 </script>

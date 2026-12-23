@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="糖尿病・代謝・内分泌領域の医療者向け臨床計算・判定支援ツール（30項目）。入力内容はブラウザ内で処理されます。">
+<meta name="description" content="糖尿病・代謝・内分泌領域の医療者向け臨床計算・判定支援ツール（31項目）。入力内容はブラウザ内で処理されます。">
 <meta name="theme-color" content="#164e52">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -179,6 +179,77 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
 #input-area select{max-width:100%}
 #input-area input[id^="bill-"]{width:100%;padding-right:5em}
 .interp{overflow-wrap:break-word}
+#calc-desc.ts-intro{background:#fff5f3;color:#882725;border-color:#f0c7bf;margin-bottom:.95rem;line-height:1.6}
+.ts-intro strong{display:block;font-size:1rem;margin-bottom:.15rem}
+.ts-form,.ts-output{font-size:.86rem;line-height:1.55;color:#1e293b}
+.ts-form [hidden]{display:none!important}
+.ts-block{min-width:0;border:0;padding:.9rem 0;border-bottom:1px solid #dde6ed}
+.ts-block:first-child{padding-top:0}
+.ts-title,.ts-form .ts-title{display:flex;gap:.42rem;align-items:center;font-weight:700;font-size:.93rem;color:#164e52;line-height:1.45}
+.ts-number{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;border-radius:.4rem;background:#e5f2f1;color:#176b70;font-size:.8rem}
+.ts-help{color:#4d6177;line-height:1.6;font-size:.785rem;margin:.3rem 0}
+.ts-choice{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.36rem;margin-top:.55rem}
+.ts-choice label{display:flex;min-width:0;position:relative;cursor:pointer;align-items:stretch}
+.ts-choice input{position:absolute;opacity:0;width:1px;height:1px}
+.ts-choice span{display:flex;align-items:center;justify-content:center;flex:1;text-align:center;padding:.44rem .15rem;min-height:42px;background:#fff;border:1px solid #bbcede;border-radius:.52rem;color:#164e52;font-weight:600;font-size:.83rem}
+.ts-choice input:checked+span{background:#176b70;color:#fff;border-color:#176b70}
+.ts-choice input:focus-visible+span,.ts-form input:focus-visible,.ts-form select:focus-visible,.ts-form summary:focus-visible{outline:2px solid #2681ba;outline-offset:2px}
+.ts-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.ts-inset{margin-top:.72rem;padding:.74rem;background:#f5f9fc;border:1px solid #cbdedc;border-radius:.6rem}
+.ts-form .inp-w{margin-top:.42rem;align-items:stretch}
+.ts-form .inp-w input.lab-number{min-height:44px;padding:.6rem 3rem .6rem .65rem}
+.ts-form .unit-lbl{top:50%;transform:translateY(-50%);right:.52rem}
+.ts-form .limit-rel{width:50px;flex-basis:50px}
+.ts-form .ts-lab-line{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.55rem;margin-top:.48rem}
+.ts-lab-line label,.ts-subtitle{color:#164e52;font-size:.82rem;font-weight:600}
+.ts-form .ts-lab-line input.lab-number{padding-right:.55rem}
+.ts-form .ts-check{display:inline-flex;gap:.38rem;align-items:center;font-size:.785rem;color:#485f75;margin-top:.5rem;min-height:28px;cursor:pointer}
+.ts-check input{width:17px;height:17px;accent-color:#176b70}
+.ts-gi{margin-top:.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:.55rem}
+.ts-gi select:not(.limit-rel){width:100%;min-height:44px;display:block;margin-top:.42rem;padding:.4rem;background:#fff;border:1.5px solid #cbdedc;color:#164e52;border-radius:.5rem;font-family:inherit;font-size:1rem}
+.ts-help.ts-policy{padding:.56rem .68rem;margin:.8rem 0 0;background:#f4f8fb;border-radius:.4rem}
+.ts-form details{margin:.72rem 0;font-size:.79rem;color:#455c73}
+.ts-form summary{cursor:pointer;font-weight:700;color:#176b70;padding:.32rem 0}
+.ts-form details p{margin:.38rem 0}
+.ts-form a,.ts-output a{color:#176b70;text-underline-offset:.12rem}
+.ts-result{border-radius:.7rem;padding:.9rem 1rem;background:#e5f2f1;color:#164e52;border-left:4px solid #176b70}
+.ts-result.critical{background:#fef2f2;color:#92201d;border-left-color:#b91c1c}
+.ts-result.pending{background:#fffbeb;color:#85400d;border-left-color:#b45309}
+.ts-result h2{line-height:1.4;font-size:1.3rem;margin:.2rem 0 .33rem}
+.ts-result small{font-size:.76rem;font-weight:700}
+.ts-result p + p{margin-top:.42rem;font-weight:600}
+.ts-output .ts-summary{display:flex;align-items:baseline;justify-content:space-between;color:#164e52;margin:1rem 0 .25rem;font-weight:bold;font-size:.88rem;flex-wrap:wrap;gap:.3rem}
+.ts-output .ts-summary b{color:#176b70}
+.ts-output dl{margin-bottom:.7rem}
+.ts-output dl>div{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.55rem 0;border-bottom:1px solid #e0e8ef}
+.ts-output dt{font-weight:600}
+.ts-output dt small{display:block;color:#4b627a;font-weight:400;font-size:.77rem;overflow-wrap:anywhere}
+.ts-output dd{min-width:4.6rem;text-align:center;font-weight:700;font-size:.77rem;border-radius:.38rem;padding:.22rem .45rem;background:#eef3f7;color:#4d6177;flex-shrink:0}
+.ts-output dd.met{background:#fceae7;color:#a02727}
+.ts-output dd.check{background:#fff5d9;color:#895013}
+.ts-output .ts-alert{margin-top:.72rem;color:#812826;font-size:.84rem;line-height:1.65}
+.ts-output .ts-next{margin:.7rem 0;color:#804210;font-size:.83rem}
+.ts-output:focus{outline:none}
+@media(max-width:600px){
+  .ts-choice.ts-four{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ts-pair{gap:.58rem}
+  .ts-form .ts-title{font-size:.89rem}
+  .ts-gi{grid-template-columns:1fr}
+  .ts-form .ts-lab-line{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.4rem}
+  .ts-form .ts-check{font-size:.74rem}
+  .ts-form .limit-rel{width:43px;flex-basis:43px}
+  .ts-inset{padding:.62rem}
+  .ts-output .ts-summary{font-size:.82rem}
+  .ts-result h2{font-size:1.17rem}
+  .ts-output .ts-result{padding:.8rem}
+}
+@media(max-width:420px){
+  .card.ts-active{padding:1.08rem}
+  .ts-pair .ts-title{font-size:.84rem}
+  .ts-form .ts-lab-line input.lab-number{padding-left:.4rem;padding-right:.2rem}
+}
+.ts-form input[aria-invalid=true]{border-color:#b91c1c}
+.ts-output{font-size:.88rem;text-align:left}.ts-form .ts-choice label{margin:0}.ts-form .ts-choice span{width:100%}.ts-form .ts-choice input{height:1px;padding:0}.ts-form .ts-check input{margin-right:5px}.ts-output dt{min-width:0;word-wrap:break-word}
 </style>
 </head>
 <body>
@@ -187,7 +258,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
 <header>
   <div class="badge">🩺 臨床計算ツール集</div>
   <h1>糖尿病・代謝 臨床計算ツール</h1>
-  <p class="subtitle">日常診療に使う30項目 ｜ HOMA2（非公式近似）対応</p>
+  <p class="subtitle">日常診療に使う31項目 ｜ HOMA2（非公式近似）対応</p>
 </header>
 
 <div class="copyright-box">
@@ -196,7 +267,7 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
   <div style="margin-top:.35rem;">本ツールは <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener noreferrer">Creative Commons 表示—非営利—改変禁止 4.0 国際（CC BY-NC-ND 4.0）</a> の下で提供します。<br>
   適切なクレジット表示を条件に、非営利目的で、内容を改変せずに複製・再配布できます。営利利用および改変したものの共有・配布には、<br>
   著作権者の許可が必要です。</div>
-  <div>選択30項目版 v4・2026年12月17日</div>
+  <div>選択31項目版 v5・2026年12月23日</div>
   <details class="usage-guide"><summary>端末別利用ガイド</summary><p>iPhone / iPad：Safariで公開ページを開き、共有 → ホーム画面に追加。<br>Android：Chromeのメニューからアプリをインストール、またはホーム画面に追加。<br>Mac / PC：ブラウザで利用できます。公開後に一度オンラインで読み込むとオフラインでも利用できます（外部の出典リンクは除く）。</p></details>
 </div>
 
@@ -222,12 +293,12 @@ input[type=number]:focus,input.lab-number:focus{border-color:var(--accent);}
   <div id="input-area"></div>
 
   <div class="err" id="err-msg"></div>
-  <button class="go-btn" onclick="runCalc()">計算する</button>
+  <button id="main-go" class="go-btn" onclick="runCalc()">計算する</button>
   <button class="reset-lnk" onclick="resetAll()">リセット</button>
 </div>
 
 <div class="card hidden" id="res-card">
-  <div class="card-hd">計算結果</div>
+  <div id="result-heading" class="card-hd">計算結果</div>
   <div class="res-grid" id="res-grid"></div>
   <div id="bar-sec-wrap"></div>
   <div class="interp" id="interp-box"></div>
@@ -1413,6 +1484,10 @@ const CATEGORY_CONFIG = [
         "FT3/FT4比（Graves病 vs 無痛性甲状腺炎の参考鑑別）"
       ],
       [
+        "thyroid-storm",
+        "甲状腺クリーゼの判定"
+      ],
+      [
         "avs-pa",
         "副腎静脈サンプリング（AVS）評価"
       ]
@@ -2161,6 +2236,253 @@ function additionalLimits(c,v){
   return {results:[{label:'判定',text,wide:true}].concat(rows),interpretation:{cls:'brd',html:'<strong>'+text+'</strong><br>'+detail}};
 }
 
+const STORM_REFERENCE='<a href="https://www.j-endo.jp/uploads/files/edu/thyroid_storm_or_crisis-guidelines_digest.pdf#page=5" target="_blank" rel="noopener noreferrer">甲状腺クリーゼ診療ガイドライン2017（PDF・5–6頁）</a>';
+const STORM_UNKNOWN='unknown';
+function classifyStorm(hormone, evidence, cns, other){
+  const count=other.filter(x=>x===true).length;
+  const open=other.filter(x=>x===null).length;
+  const a=cns===true && count>=1;
+  const b=count>=3;
+  const signs=a||b;
+  const signText=a&&b?'中枢神経症状があり、他の'+count+'項目も該当します（a・b）。'
+    :a?'中枢神経症状に加え、他の'+count+'項目が該当します（a）。'
+    :b?'中枢神経症状を除く'+count+'項目が該当します（b）。':'';
+  const result=(code,title,reason,extra='')=>({code,title,reason,extra,count,open,signs});
+  if(hormone==='high'){
+    if(signs) return result('TS1','確実例（TS1）','甲状腺中毒症を確認。'+signText);
+    if(count===2) return result('TS2a','疑い例（TS2）','甲状腺中毒症があり、中枢神経症状以外の2項目が該当します（疑い例 a）。',
+       cns===null||open?'未評価の症状が該当すれば、確実例（TS1）の条件を満たします。':'');
+    if(cns===null||open) return result('hold','判定保留','甲状腺中毒症を確認。症状の評価が一部未完了です。');
+    return result('below','現時点で基準を満たさず','甲状腺中毒症はありますが、症状の組み合わせが確実例・疑い例の条件に達していません。');
+  }
+  if(hormone==='normal') return result('below','必須項目を満たさず','FT3・FT4がともに施設基準上限以下です。未測定・結果待ちの場合は入力を見直してください。',
+    signs?'確実例の症状条件には該当します。測定時期や治療歴、他の緊急疾患も確認してください。':'');
+  if(hormone==='pending' && evidence===true && signs)
+    return result('TS2b','疑い例（TS2）','FT3・FT4の高値は未確認ですが、甲状腺中毒症を示唆する既往・所見があり、確実例の症状条件を満たします（疑い例 b）。',
+      'FT3またはFT4の高値が確認されれば確実例（TS1）です。');
+  if(hormone!=='pending') return result('hold','判定保留','FT3・FT4の評価方法を選択してください。',
+    signs?'確実例の症状条件を満たしています。':'');
+  if(signs) return result('hold','判定保留','確実例の症状条件を満たしています。'+(evidence===false?
+    '甲状腺中毒症を示す既往・所見がなく、疑い例 b の条件はそろっていません。':
+    '疑い例 b の判定には甲状腺疾患の既往・身体所見の確認が必要です。'),'FT3・FT4を至急確認してください。');
+  return result('hold','判定保留','FT3・FT4の高値が未確認で、現時点では疑い例 b の症状条件もそろっていません。',
+    count===2?'甲状腺ホルモン高値が確認されれば、少なくとも疑い例（TS2）に該当します。':'');
+}
+
+function renderStormForm(){
+  const area=document.getElementById('input-area');
+  const intro=document.getElementById('calc-desc');
+  intro.innerHTML='<strong>甲状腺クリーゼの判定</strong>疑う場合は、判定や検査結果を待たずに全身状態の評価と救急初期対応を開始してください。';
+  const options=[['yes','あり'],['no','なし'],['unknown','未評価']];
+  const withExclusion=[...options,['other','他因で除外']];
+  const choices=(name,label,items=options,selected=STORM_UNKNOWN)=>
+    `<div role="radiogroup" aria-label="${label}" class="ts-choice${items.length===4?' ts-four':''}">${items.map(([key,text])=>
+      `<label><input type="radio" name="ts-${name}" value="${key}" ${selected===key?'checked':''}><span>${text}</span></label>`).join('')}</div>`;
+  const number=(key,label,unit='',limit=false,mode='decimal')=>
+    `<div class="inp-w${limit?' has-limit':''}">${limit?`<select id="ts-rel-${key}" class="limit-rel" aria-label="${label}の測定限界"><option value="eq">＝</option><option value="lt">＜</option><option value="gt">＞</option></select>`:''}
+    <input class="lab-number" type="text" id="ts-${key}" aria-label="${label}" inputmode="${mode}" autocomplete="off" placeholder="—" maxlength="22">${unit?`<span class="unit-lbl">${unit}</span>`:''}</div>`;
+  const labRow=(key,label,unit)=>`<div class="ts-lab-line">
+    <div><label for="ts-${key}">${label}（${unit}）</label>${number(key,label,'',true)}</div>
+    <div><label for="ts-${key}u">施設基準上限</label>${number(key+'u',label+'の施設基準上限')}</div></div>`;
+  const num=n=>`<span class="ts-number" aria-hidden="true">${n}</span>`;
+  area.innerHTML=`<div class="ts-form" id="ts-form">
+    <section class="ts-block">
+      <h3 class="ts-title">甲状腺中毒症の確認</h3>
+      <p class="ts-help">FT3・FT4の少なくとも一方が施設基準上限を超えれば高値あり。片方のみ測定して高値がない場合は「未確認」を選びます。</p>
+      ${choices('hormone','FT3・FT4の評価',[['high','高値あり'],['normal','両方とも高値なし'],['pending','未確認・結果待ち'],['measure','数値で判定']],'')}
+      <div class="ts-inset" id="ts-labs" hidden>
+        ${labRow('ft3','FT3','pg/mL')}${labRow('ft4','FT4','ng/dL')}
+        <p class="ts-help">測定した項目は実測値と施設基準上限を同じ単位で入力します。測定限界は左の記号で選べます。</p>
+        <p class="ts-subtitle" id="ts-hormone-hint" aria-live="polite"></p>
+      </div>
+      <div class="ts-inset" id="ts-background" hidden>
+        <h4 class="ts-title">甲状腺中毒症を示唆する既往・所見</h4>
+        <p class="ts-help">甲状腺疾患の既往、眼球突出、甲状腺腫から判断してください。ホルモン高値が未確認の場合に使います。</p>
+        ${choices('history','甲状腺中毒症を示唆する既往・所見')}
+      </div>
+    </section>
+    <p class="ts-help ts-policy">明らかに他の疾患による症状は除外します。誘因となる疾患との区別が難しい場合は症状に含めます。</p>
+    <section class="ts-block">
+      <h3 class="ts-title">${num(1)}中枢神経症状</h3>
+      <p class="ts-help">不穏、せん妄、精神症状、傾眠、けいれん、昏睡など。JCS 1以上またはGCS 14以下も該当します。</p>
+      ${choices('cns','中枢神経症状',withExclusion)}
+    </section>
+    <section class="ts-block ts-pair">
+      <div><label class="ts-title" for="ts-temp">${num(2)}体温</label>
+        <p class="ts-help">発熱 ≥ 38.0 ℃</p>
+        ${number('temp','体温','℃')}
+        <label class="ts-check"><input id="ts-fever-out" type="checkbox">発熱を他因で除外</label>
+      </div>
+      <div><label class="ts-title" for="ts-hr">${num(3)}心拍数</label>
+        <p class="ts-help">頻脈 ≥ 130 回/分</p>
+        ${number('hr','心拍数','回/分',false,'numeric')}
+        <p class="ts-help">心房細動時も心拍数で評価</p>
+      </div>
+    </section>
+    <section class="ts-block">
+      <h3 class="ts-title">${num(4)}重症心不全</h3>
+      <p class="ts-help">肺水腫、肺野の50%以上に湿性ラ音、心原性ショックなど。NYHA Ⅳ度またはKillip Ⅲ度以上が目安です。</p>
+      ${choices('hf','重症心不全',withExclusion)}
+    </section>
+    <section class="ts-block">
+      <h3 class="ts-title">${num(5)}消化器症状・黄疸</h3>
+      <p class="ts-help">嘔気・嘔吐・下痢と黄疸のいずれかで該当。複数あっても1項目として数えます。</p>
+      <div class="ts-subtitle">嘔気・嘔吐・下痢のいずれか</div>
+      ${choices('gi','嘔気・嘔吐・下痢')}
+      <div class="ts-gi">
+        <div><label class="ts-subtitle" for="ts-jaundice">黄疸の評価</label>
+          <select id="ts-jaundice"><option value="lab">検査値で判定</option><option value="absent">黄疸なし</option><option value="other">他因で除外</option></select></div>
+        <div id="ts-bili-row"><label class="ts-subtitle" for="ts-bili">総ビリルビン（&gt; 3.0）</label>${number('bili','総ビリルビン','mg/dL',true)}</div>
+      </div>
+      <p class="ts-help" id="ts-bili-note">空欄は未評価です。黄疸がなければ「黄疸なし」を選べます。</p>
+    </section>
+    <details>
+      <summary>判定条件と出典を見る</summary>
+      <p><strong>確実例（TS1）</strong>　甲状腺ホルモン高値に加え、①と②〜⑤のうち1項目以上、または②〜⑤のうち3項目以上が該当。</p>
+      <p><strong>疑い例（TS2）</strong>　確実例に該当せず、甲状腺ホルモン高値で②〜⑤のうち2項目が該当。高値をまだ確認できない場合でも、甲状腺中毒症を示す既往・所見があり、確実例と同じ症状条件を満たせば疑い例です。</p>
+      <p>日本甲状腺学会・日本内分泌学会の日本語版診断基準（第2版）に従い、総ビリルビンは3.0 mg/dLを超える場合に該当とします。高齢者では発熱や多動が目立たないことがあります。</p>
+      <p>${STORM_REFERENCE}</p>
+    </details>
+  </div>`;
+  const form=document.getElementById('ts-form');
+  const update=()=>calculateStorm(false);
+  form.addEventListener('input',update);
+  form.addEventListener('change',update);
+}
+
+function readStormNumber(key,name,allowLimit=false){
+  const field=document.getElementById('ts-'+key);
+  const raw=field.value.normalize('NFKC').trim();
+  field.removeAttribute('aria-invalid');
+  if(!raw) return null;
+  const bad=(message)=>{field.setAttribute('aria-invalid','true');throw {field,message:name+'の'+message};};
+  const p=parseLimitedNumber(raw);
+  if(!Number.isFinite(p.value)||/[eE,]/.test(raw)||p.value<0) bad('数値と単位を確認してください。');
+  if(!allowLimit&&p.relation) bad('値は不等号を付けずに入力してください。');
+  if(allowLimit){
+    const select=document.getElementById('ts-rel-'+key).value;
+    if(select!=='eq'){
+      if(p.relation && (p.relation!==select || p.inclusive)) bad('不等号が一致しません。選択と直接入力を確認してください。');
+      p.relation=select;
+    }
+    if(p.relation==='lt' && p.value===0 && !p.inclusive) bad('測定限界を確認してください。');
+  }
+  const v=p.value;
+  if(key==='temp'&&(v<10||v>50)) bad('入力を確認してください。℃で入力します。');
+  if(key==='hr'&&(v<1||v>500||!Number.isInteger(v))) bad('入力を確認してください。回/分で整数を入力します。');
+  if((key==='ft3u'||key==='ft4u')&&v===0) bad('値は0より大きい数を入力してください。');
+  // 文字列をそのまま結果に出さず、検証した数値と比較記号から組み直す。
+  const iv=p.relation==='gt'?{lo:v,hi:Infinity,ol:!p.inclusive,oh:true}:
+    p.relation==='lt'?{lo:0,hi:v,ol:false,oh:!p.inclusive}:hpoint(v);
+  const symbol=p.relation==='gt'?(p.inclusive?'≥':'＞'):p.relation==='lt'?(p.inclusive?'≤':'＜'):'';
+  return {value:v,iv,display:symbol+String(v),relation:p.relation};
+}
+function stormEither(a,b){
+  return a===true||b===true?true:a===false&&b===false?false:null;
+}
+function calculateStorm(jump=true){
+  const el=key=>document.getElementById('ts-'+key);
+  const choice=key=>document.querySelector('input[name="ts-'+key+'"]:checked')?.value||'';
+  const present=key=>({yes:true,no:false,other:false})[choice(key)]??null;
+  const card=document.getElementById('res-card');
+  const err=document.getElementById('err-msg');
+  err.style.display='none';
+  const mode=choice('hormone');
+  const jaundice=el('jaundice').value;
+  el('labs').hidden=mode!=='measure';
+  el('background').hidden=mode!=='pending';
+  el('bili-row').hidden=jaundice!=='lab';
+  el('bili-note').hidden=jaundice!=='lab';
+  el('hormone-hint').textContent='';
+  let hormone=mode;
+  const labDetails=[];
+  try{
+    if(mode==='measure'){
+      const labFlags=['ft3','ft4'].map((key,index)=>{
+        const name=key.toUpperCase(),unit=index?'ng/dL':'pg/mL';
+        const m=readStormNumber(key,name,true);
+        const upper=readStormNumber(key+'u',name+'の施設基準上限');
+        if(!m){labDetails.push(name+' 未入力');return null;}
+        if(!upper){
+          el(key+'u').setAttribute('aria-invalid','true');
+          throw {field:el(key+'u'),message:name+'の施設基準上限を入力してください。'};
+        }
+        const high=hge(m.iv,hpoint(upper.value),false);
+        labDetails.push(name+' '+m.display+' '+unit+'（上限 '+upper.value+'・'+(high===true?'高値':high===false?'高値なし':'高値か不明')+'）');
+        return high;
+      });
+      const high=stormEither(...labFlags);
+      hormone=high===true?'high':high===false?'normal':'pending';
+      el('hormone-hint').textContent=high===true?'甲状腺ホルモン高値あり':high===false?'両方とも高値なし':'高値は未確認です。既往・所見も確認してください。';
+      el('background').hidden=hormone!=='pending';
+    }
+    const temp=readStormNumber('temp','体温');
+    const hr=readStormNumber('hr','心拍数');
+    const bili=jaundice==='lab'?readStormNumber('bili','総ビリルビン',true):null;
+    const biliFlag=jaundice!=='lab'?false:bili?hge(bili.iv,hpoint(3),false):null;
+    const gi=stormEither(present('gi'),biliFlag);
+    const cns=present('cns'),hf=present('hf');
+    const feverOut=el('fever-out').checked;
+    const fever=feverOut?false:temp?temp.value>=38:null;
+    const fast=hr?hr.value>=130:null;
+    const history=present('history');
+    const answer=classifyStorm(hormone,history,cns,[fever,fast,hf,gi]);
+    const biliText=jaundice==='absent'?'黄疸なし':jaundice==='other'?'黄疸は他因で除外':
+      !bili?'黄疸未評価':'総ビリルビン '+bili.display+' mg/dL'+(biliFlag===null?'（閾値との関係が不明）':'');
+    const giText=present('gi')===true?'あり':present('gi')===false?'なし':'未評価';
+    const rows=[
+      ['① 中枢神経症状',cns,'',choice('cns')==='other'],
+      ['② 発熱',fever,temp?temp.value+' ℃':'',feverOut],
+      ['③ 頻脈',fast,hr?hr.value+' 回/分':''],
+      ['④ 重症心不全',hf,'',choice('hf')==='other'],
+      ['⑤ 消化器症状・黄疸',gi,'嘔気・嘔吐・下痢'+giText+' ／ '+biliText]
+    ];
+    const missing=rows.filter(r=>r[1]===null).map(r=>r[0].slice(2));
+    const hormoneText={high:'高値あり',normal:'高値なし',pending:'未確認'}[hormone]||'未選択';
+    const historyText=history===true?'あり':history===false?'なし':'未評価';
+    const hormoneNote=[...labDetails];
+    if(hormone==='pending') hormoneNote.push('甲状腺中毒症を示唆する既往・所見'+historyText);
+    const critical=answer.code.startsWith('TS');
+    const urgency=critical?'救急対応が必要です。直ちに全身状態を評価し、初期対応と内分泌・救急／集中治療チームへの連絡を進めてください。':
+      'この判定だけで甲状腺クリーゼは除外できません。疑う場合は検査結果を待たず、救急初期対応を優先してください。';
+    const status=(name,note,tag,style)=>`<div><dt>${name}${note?`<small>${note}</small>`:''}</dt><dd class="${style}">${tag}</dd></div>`;
+    const tone=critical?'critical':answer.code==='hold'||answer.signs?'pending':'';
+    const edge=bili&&!bili.relation&&bili.value===3;
+    const grid=document.getElementById('res-grid');
+    grid.style.display='block';
+    grid.style.gridTemplateColumns='';
+    document.getElementById('bar-sec-wrap').innerHTML='';
+    document.getElementById('interp-box').style.display='none';
+    grid.innerHTML=`<div class="ts-output" id="ts-result" tabindex="-1" data-verdict="${answer.code}">
+      <div class="ts-result ${tone}" role="status">
+        <small>甲状腺クリーゼ　日本甲状腺学会・第2版</small>
+        <h2>${answer.title}</h2><p>${answer.reason}</p>${answer.extra?`<p>${answer.extra}</p>`:''}
+      </div>
+      <p class="ts-alert"><strong>${urgency}</strong></p>
+      <div class="ts-summary">判定の内訳<b>中枢神経以外　${answer.count} / 4 項目該当</b></div>
+      <dl>${status('FT3・FT4',hormoneNote.join('<br>'),hormoneText,hormone==='high'?'met':hormone==='normal'?'':'check')}
+        ${rows.map(([name,state,note,out])=>status(name,note,out?'他因で除外':state===null?'未評価':state?'該当':'非該当',state===null?'check':state?'met':'')).join('')}
+      </dl>
+      ${missing.length?`<p class="ts-next"><strong>未評価</strong>　${missing.join('、')}。未評価は「なし」と区別しています。</p>`:''}
+      ${edge?'<p class="ts-next">日本語版の基準は総ビリルビン &gt; 3.0 mg/dLです。3.0 mg/dLちょうどは黄疸の条件を満たしません。</p>':''}
+      <p class="ts-help">高齢者では高熱や多動を伴わない場合があります。誘因や併存疾患も確認し、所見がそろい次第、再評価してください。</p>
+      <p class="ts-help">${STORM_REFERENCE}</p>
+    </div>`;
+    card.classList.remove('hidden');
+    if(jump){
+      el('result').focus({preventScroll:true});
+      card.scrollIntoView({block:'start'});
+    }
+  }catch(problem){
+    card.classList.add('hidden');
+    if(!problem.field)throw problem;
+    showErr(problem.message);
+    if(mode==='measure'&&problem.field.id.startsWith('ts-ft'))el('hormone-hint').textContent=problem.message;
+    if(jump)problem.field.focus();
+  }
+}
+
+
 function getCategoryByCalc(id){
   return CATEGORY_CONFIG.find(cat=>cat.items.some(item=>item[0]===id));
 }
@@ -2239,6 +2561,12 @@ function renderForm(id){
   document.getElementById('res-card').classList.add('hidden');
   document.getElementById('err-msg').style.display='none';
   const area = document.getElementById('input-area');
+    var isStorm=id==='thyroid-storm';
+    document.getElementById('main-go').textContent=isStorm?'判定結果を見る':'計算する';
+    document.getElementById('result-heading').textContent=isStorm?'判定結果':'計算結果';
+    var desc=document.getElementById('calc-desc');
+    if(isStorm)desc.classList.add('ts-intro');else desc.classList.remove('ts-intro');
+    if(isStorm){renderStormForm();return;}
     if(id==='diabetes-home-billing'){renderDiabetesBillingForm();return;}
 
   if(id==='homa2'){
@@ -2319,6 +2647,7 @@ function renderResult(out){
 }
 
 function runCalc(){
+    if(currentCalc==='thyroid-storm'){calculateStorm();return;}
     if(currentCalc==='diabetes-home-billing'){document.getElementById('res-card').classList.add('hidden');calculateDiabetesBilling();return;}
   if(currentCalc==='homa2'){ calculateHoma2(); return; }
   const c = CALCS.find(x=>x.id===currentCalc);
@@ -2342,7 +2671,7 @@ function resetAll(){
   renderForm(currentCalc);
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Enter') runCalc(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (currentCalc!=='thyroid-storm'||e.target.matches('#ts-form input.lab-number'))) runCalc(); });
 
 // ============================================================
 // HOMA2（Oxford DTU公式検証データ埋め込み）
